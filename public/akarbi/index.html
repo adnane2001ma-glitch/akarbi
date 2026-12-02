@@ -792,7 +792,31 @@ html.rm .fin__paper { position: relative; min-height: 100vh; min-height: 100svh;
 .sh-hero__txt .lead { max-width: 32ch; }
 .sh-hero__cats { display: flex; gap: 26px; }
 .sh-hero__cats a { font: 600 11px/1 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: var(--iv80); padding-bottom: 8px; border-bottom: 1px solid var(--iv30); transition: color .3s, border-color .3s; }
-.sh-hero__cats a:hover { color: var(--ivory); border-color: var(--ivory); }
+.sh-hero__cats button { font: 600 11px/1 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: var(--champ); padding-bottom: 8px; border-bottom: 1px solid rgba(197, 166, 118, .5); transition: color .3s, border-color .3s; }
+.sh-hero__cats a:hover, .sh-hero__cats button:hover { color: var(--ivory); border-color: var(--ivory); }
+
+/* ---------- Film d'ouverture ---------- */
+html.film-on, html.film-on body { overflow: hidden; }
+.film { position: fixed; inset: 0; z-index: 300; background: #030605; color: var(--ivory); transition: opacity .7s var(--ease); }
+.film.is-out { opacity: 0; pointer-events: none; }
+.film__stage { position: absolute; inset: 0; background: #030605 url('img/poster-tannerie.webp') center / cover no-repeat; }
+.film__stage video { opacity: 0; transition: opacity .6s var(--ease); }
+.film__stage video.on { opacity: 1; }
+.film__shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(3, 6, 5, .6) 0%, rgba(3, 6, 5, 0) 18%, rgba(3, 6, 5, 0) 72%, rgba(3, 6, 5, .75) 100%); }
+.film__bars { position: absolute; top: calc(22px + env(safe-area-inset-top, 0px)); left: var(--gut); right: var(--gut); display: flex; gap: 6px; }
+.film__bars li { flex: 1; height: 2px; border-radius: 2px; overflow: hidden; background: var(--iv30); }
+.film__bars i { display: block; height: 100%; background: var(--ivory); transform-origin: left; transform: scaleX(0); }
+.film__cap { position: absolute; left: var(--gut); bottom: calc(clamp(28px, 6vh, 56px) + env(safe-area-inset-bottom, 0px)); font: 400 clamp(22px, 2.2vw, 34px)/1 var(--brand); letter-spacing: .08em; opacity: 0; text-shadow: 0 2px 20px rgba(0, 0, 0, .5); }
+.film__cap.in { animation: filmcap 1s var(--ease) forwards; }
+@keyframes filmcap { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.film__play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.film__skip { position: absolute; right: var(--gut); bottom: calc(clamp(22px, 5vh, 48px) + env(safe-area-inset-bottom, 0px)); display: inline-flex; align-items: center; gap: 12px; height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid var(--iv30); background: rgba(3, 6, 5, .35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font: 600 11px/1 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: var(--ivory); transition: border-color .3s, background .3s; }
+.film__skip:hover { border-color: var(--ivory); background: rgba(3, 6, 5, .6); }
+@media (max-aspect-ratio: 1/1) {
+  /* téléphone : le film entier, sans recadrage */
+  .film__stage { background-image: none; }
+  .film__stage video { object-fit: contain; }
+}
 .sh-promise { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--p900); border-top: 1px solid var(--iv14); border-bottom: 1px solid var(--iv14); }
 .sh-promise li { display: grid; gap: 8px; align-content: start; padding: 28px var(--gut); }
 .sh-promise li + li { border-left: 1px solid var(--iv14); }
@@ -832,6 +856,27 @@ html.rm .fin__paper { position: relative; min-height: 100vh; min-height: 100svh;
 
 </style>
 <a class="skip" href="#contenu">Aller au contenu</a>
+
+<!-- Film d'ouverture : les vidéos de l'accueil à la suite, une fois par visite, avec « Passer » -->
+<div class="film" id="film" role="dialog" aria-modal="true" aria-label="Film d’ouverture AKARBI" hidden>
+  <div class="film__stage" data-film-stage></div>
+  <div class="film__shade"></div>
+  <ol class="film__bars" data-film-bars aria-hidden="true"></ol>
+  <p class="film__cap" data-film-cap></p>
+  <button type="button" class="btn btn--solid film__play" data-film-play hidden>Lancer le film</button>
+  <button type="button" class="film__skip" data-film-skip>Passer <span aria-hidden="true">→</span></button>
+</div>
+<script>
+(function () {
+  try {
+    var h = location.hash;
+    if ((h === '' || h === '#' || h === '#/') && !sessionStorage.getItem('akarbi-film') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.getElementById('film').hidden = false;
+      document.documentElement.classList.add('film-on');
+    }
+  } catch (e) {}
+})();
+</script>
 
 <header class="nav" id="nav" data-tone="dark">
   <nav class="nav__pill" aria-label="Navigation principale">
@@ -884,6 +929,7 @@ html.rm .fin__paper { position: relative; min-height: 100vh; min-height: 100svh;
         </div>
       </div>
       <nav class="sh-hero__cats" aria-label="Collections" data-reveal>
+        <button type="button" data-film-open>Voir le film <span aria-hidden="true">▶</span></button>
         <a href="#/produits" data-voir="homme">Homme</a>
         <a href="#/produits" data-voir="femme">Femme</a>
       </nav>
@@ -3147,6 +3193,90 @@ html.rm .fin__paper { position: relative; min-height: 100vh; min-height: 100svh;
     }
   }
 
+  /* ================= Film d'ouverture : les vidéos de l'accueil à la suite =================
+     Une fois par visite (onglet), en arrivant sur l'accueil. « Passer » ou Échap le ferme ; « Voir le film » le relance. */
+  const film = (() => {
+    const el = $('#film');
+    const CLIPS = [
+      { vid: 'tannerie', cap: 'La tannerie' },
+      { vid: 'veste', cap: 'La Veste Signature' },
+      { vid: 'atelier', cap: 'L’atelier' },
+      { vid: 'achira', cap: 'ACHIRA' },
+      { vid: 'coffre', cap: 'Le coffret' },
+    ];
+    const stage = $('[data-film-stage]', el), bars = $('[data-film-bars]', el), cap = $('[data-film-cap]', el);
+    const btnPlay = $('[data-film-play]', el), btnSkip = $('[data-film-skip]', el);
+    const ext = document.createElement('video').canPlayType('video/webm; codecs="vp9"') ? 'webm' : 'mp4';
+    let vids = [], i = -1, raf = 0, open = false, lastFocus = null;
+    // mêmes vidéos que l'accueil vidéo, y compris celles remplacées depuis le dashboard
+    const ref = (name) => $(`.page[data-page="cinema"] video[data-vid="${name}"]`);
+    function build() {
+      stage.replaceChildren(); bars.replaceChildren();
+      vids = CLIPS.map((c, k) => {
+        const r = ref(c.vid), v = document.createElement('video');
+        v.className = 'fill'; v.muted = true; v.playsInline = true;
+        v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+        v.preload = k === 0 ? 'auto' : 'none';
+        if (r && r.poster) v.poster = r.poster;
+        v.src = (r && r.dataset.src) || `vid/${c.vid}.${ext}`;
+        v.addEventListener('ended', () => { if (i === k) go(k + 1); });
+        v.addEventListener('error', () => { if (i === k) go(k + 1); });
+        stage.appendChild(v);
+        const li = document.createElement('li'); li.appendChild(document.createElement('i')); bars.appendChild(li);
+        return v;
+      });
+    }
+    function go(k) {
+      if (k >= vids.length) { close(); return; }
+      const prev = vids[i];
+      i = k;
+      const v = vids[k];
+      v.classList.add('on');
+      if (prev) { prev.classList.remove('on'); setTimeout(() => prev.pause(), 650); }
+      $$('i', bars).forEach((b, n) => { b.style.transform = `scaleX(${n < k ? 1 : 0})`; });
+      cap.textContent = CLIPS[k].cap;
+      cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in');
+      const p = v.play();
+      if (p) p.then(() => { btnPlay.hidden = true; }).catch(() => { btnPlay.hidden = false; });
+      const next = vids[k + 1];
+      if (next) { next.preload = 'auto'; next.load(); }
+    }
+    function tick() {
+      const v = vids[i], b = $$('i', bars)[i];
+      if (v && b && v.duration) b.style.transform = `scaleX(${Math.min(1, v.currentTime / v.duration).toFixed(4)})`;
+      raf = requestAnimationFrame(tick);
+    }
+    function close() {
+      if (!open) return;
+      open = false;
+      try { sessionStorage.setItem('akarbi-film', '1'); } catch (e) {}
+      cancelAnimationFrame(raf);
+      el.classList.add('is-out');
+      document.documentElement.classList.remove('film-on');
+      setTimeout(() => {
+        el.hidden = true; el.classList.remove('is-out');
+        vids.forEach((v) => { v.pause(); v.removeAttribute('src'); v.load(); });
+        vids = []; stage.replaceChildren();
+        if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+      }, 700);
+    }
+    function start() {
+      if (open) return;
+      open = true; i = -1;
+      lastFocus = document.activeElement;
+      el.hidden = false; el.classList.remove('is-out');
+      document.documentElement.classList.add('film-on');
+      build(); go(0); tick();
+      btnSkip.focus({ preventScroll: true });
+    }
+    btnSkip.addEventListener('click', close);
+    btnPlay.addEventListener('click', () => { const v = vids[i]; if (v) v.play().then(() => { btnPlay.hidden = true; }).catch(() => {}); });
+    document.addEventListener('keydown', (e) => { if (open && e.key === 'Escape') close(); });
+    document.addEventListener('click', (e) => { if (e.target.closest('[data-film-open]')) start(); });
+    return { start, get pending() { return !el.hidden && !open; } };
+  })();
+
   // l'accueil attend sa mise en scène (1,8 s au plus) avant de se construire
   Promise.all([chargerCatalogue(), chargerCompte(), fetchHome().then((c) => {
     if (c) { try { applyHome(c); } catch (e) { console.warn('Accueil AKARBI : réglages ignorés', e); } }
@@ -3155,6 +3285,7 @@ html.rm .fin__paper { position: relative; min-height: 100vh; min-height: 100svh;
     renderCards();
     renderCart();
     route();
+    if (film.pending) film.start();
   });
 })();
 
