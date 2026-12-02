@@ -8,8 +8,8 @@ export function contenuBienvenue(site: string, lienDesinscription: string, maint
 
   let suite: string, suiteTexte: string, cta = ''
   if (maintenant < OUVERTURE) {
-    suite = 'Le mardi 1er décembre à 20 h, AKARBI ouvre ses portes.<br>On te prévient ici, à la seconde où elles s’ouvrent.'
-    suiteTexte = 'Le mardi 1er décembre à 20 h, AKARBI ouvre ses portes. On te prévient ici, à la seconde où elles s’ouvrent.'
+    suite = 'Le lundi 7 décembre à 20 h, AKARBI ouvre ses portes.<br>On te prévient ici, à la seconde où elles s’ouvrent.'
+    suiteTexte = 'Le lundi 7 décembre à 20 h, AKARBI ouvre ses portes. On te prévient ici, à la seconde où elles s’ouvrent.'
   } else {
     suite = 'Les portes sont ouvertes. Le premier chapitre t’attend.'
     suiteTexte = suite
