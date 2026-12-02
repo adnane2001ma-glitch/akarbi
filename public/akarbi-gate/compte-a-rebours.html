@@ -210,7 +210,11 @@ html.gate-on, html.gate-on body { overflow: hidden !important; }
     const m = lire();
     // cookie de session (sans Max-Age) ; public/akarbi/index.html vérifie en plus le sessionStorage de l'onglet
     if (m && m.h) document.cookie = `akarbi-acces=${m.h}; Path=/; SameSite=Lax; Secure`;
-    if (CFG.siteUrl) { location.replace(CFG.siteUrl); return; }   // version page séparée : on part vers le site
+    if (CFG.siteUrl) {
+      // version page séparée : on part vers le site, dans la fenêtre entière (pas dans le cadre de /)
+      try { (window.top !== window ? window.top : window).location.replace(CFG.siteUrl); } catch (e) { location.replace(CFG.siteUrl); }
+      return;
+    }
     document.documentElement.classList.remove('gate-on');
     inerte(false);
     const fin = () => {

@@ -4,10 +4,13 @@
    Onglet fermé puis rouvert : le cookie de session peut survivre, on le supprime et on renvoie au compte à rebours.
    Ouverture et empreintes : identiques à lib/lancement.ts */
 (function () {
-  if (Date.now() >= Date.parse('2027-01-01T20:00:00+01:00')) return;
+  // Le site ne doit jamais tourner dans le cadre de la page d'accueil (/) : sur iPhone, Safari étire
+  // le cadre à la hauteur du contenu, la barre fixe défile avec la page et 100vh devient immense.
+  var sortir = function () { if (window.top !== window) { try { window.top.location.replace(location.href); } catch (e) {} } };
+  if (Date.now() >= Date.parse('2027-01-01T20:00:00+01:00')) return sortir();
   var m = null;
   try { m = JSON.parse(sessionStorage.getItem('akarbi-acces') || 'null'); } catch (e) {}
-  if (m && ['jy3hkq7vcx', '3ny3uwjwry'].indexOf(m.h) !== -1) return;
+  if (m && ['jy3hkq7vcx', '3ny3uwjwry'].indexOf(m.h) !== -1) return sortir();
   document.cookie = 'akarbi-acces=; Path=/; Max-Age=0; SameSite=Lax; Secure';
   location.replace(window.top !== window ? '/akarbi-gate/compte-a-rebours.html' : '/');
 })();
