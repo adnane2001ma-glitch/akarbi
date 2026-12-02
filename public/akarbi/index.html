@@ -780,6 +780,56 @@ html.rm .fin__paper { position: relative; min-height: 100vh; min-height: 100svh;
   .viewer__details { grid-template-columns: 1fr 1fr; }
 }
 
+/* ---------- Accueil boutique ---------- */
+.sh-hero { min-height: 100vh; min-height: 100svh; display: grid; align-items: end; overflow: hidden; background: var(--p950); }
+.sh-hero > img { object-position: 50% 40%; }
+.sh-hero::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(5, 15, 12, .5) 0%, rgba(5, 15, 12, 0) 24%, rgba(5, 15, 12, .1) 52%, rgba(5, 15, 12, .92) 100%),
+              linear-gradient(90deg, rgba(5, 15, 12, .7) 0%, rgba(5, 15, 12, 0) 48%); }
+.sh-hero__in { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 32px; padding: 140px var(--gut) clamp(48px, 9vh, 96px); }
+.sh-hero__txt { display: grid; gap: 20px; max-width: 640px; }
+.sh-hero__txt .h2 { font-size: clamp(52px, 7vw, 120px); }
+.sh-hero__txt .lead { max-width: 32ch; }
+.sh-hero__cats { display: flex; gap: 26px; }
+.sh-hero__cats a { font: 600 11px/1 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: var(--iv80); padding-bottom: 8px; border-bottom: 1px solid var(--iv30); transition: color .3s, border-color .3s; }
+.sh-hero__cats a:hover { color: var(--ivory); border-color: var(--ivory); }
+.sh-promise { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--p900); border-top: 1px solid var(--iv14); border-bottom: 1px solid var(--iv14); }
+.sh-promise li { display: grid; gap: 8px; align-content: start; padding: 28px var(--gut); }
+.sh-promise li + li { border-left: 1px solid var(--iv14); }
+.sh-promise b { font: 400 18px/1.1 var(--brand); letter-spacing: .08em; color: var(--ivory); font-weight: 400; }
+.sh-promise span { font-size: 13px; line-height: 1.5; color: var(--iv60); }
+.sh-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px 40px; margin-bottom: clamp(34px, 5vh, 56px); }
+.sh-head > div { display: grid; gap: 14px; }
+.light .sh-head .h2 { color: var(--ink); }
+.sh-cats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 26px); }
+.s-text > .link { justify-self: start; }
+.sh-cat { position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 14px; overflow: hidden; background: #e8ddc8; color: var(--ivory); }
+.sh-cat img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; transition: transform 1.2s var(--ease); }
+.sh-cat:hover img { transform: scale(1.04); }
+.sh-cat::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 15, 12, 0) 55%, rgba(5, 15, 12, .78) 100%); }
+.sh-cat__txt { position: absolute; left: clamp(20px, 2.4vw, 36px); right: clamp(20px, 2.4vw, 36px); bottom: clamp(20px, 2.4vw, 36px); z-index: 2; display: flex; align-items: end; justify-content: space-between; gap: 16px; }
+.sh-cat__txt .h3 { color: var(--ivory); }
+.sh-cat__txt .link { color: var(--ivory); }
+.sh-coll-more { display: flex; justify-content: center; margin-top: clamp(40px, 6vh, 64px); }
+@media (max-width: 900px) {
+  .sh-promise { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sh-promise li:nth-child(3) { border-left: 0; }
+  .sh-promise li:nth-child(n+3) { border-top: 1px solid var(--iv14); }
+}
+@media (max-aspect-ratio: 1/1) {
+  /* téléphone : la veste entière dans le haut de l'écran, le texte dessous */
+  .sh-hero > img { top: 64px; bottom: auto; left: -40%; width: 180%; max-width: none; height: 56%; object-position: 50% 50%;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 72%, transparent 100%); }
+}
+@media (max-width: 560px) {
+  .sh-cat { aspect-ratio: 4 / 5; }
+}
+@media (max-width: 560px) {
+  .sh-cats { grid-template-columns: 1fr; }
+  .sh-cat__txt { flex-direction: column; align-items: start; }
+  .sh-promise li { padding: 22px var(--gut); }
+}
+
 </style>
 <a class="skip" href="#contenu">Aller au contenu</a>
 
@@ -817,8 +867,133 @@ html.rm .fin__paper { position: relative; min-height: 100vh; min-height: 100svh;
 
 <main id="contenu">
 
-<!-- =================== ACCUEIL =================== -->
+<!-- =================== ACCUEIL BOUTIQUE =================== -->
 <div class="page" data-page="home">
+
+  <!-- 1. La pièce -->
+  <section class="sh-hero" data-tone="dark">
+    <img class="fill" src="img/d-flottante.webp" alt="La Veste Signature AKARBI en cuir vert pétrole grain croco, empiècements bordeaux aux épaules" width="1600" height="900" fetchpriority="high">
+    <div class="sh-hero__in">
+      <div class="sh-hero__txt">
+        <p class="eyebrow" data-reveal>Chapter 01 — Première trace</p>
+        <h1 class="h2" data-split>Veste Signature</h1>
+        <p class="lead" data-reveal>Cuir embossé grain croco, fabriqué au Maroc en petites séries.</p>
+        <div class="row-cta" data-reveal>
+          <a class="btn btn--solid" href="#/produits">Découvrir la collection</a>
+          <a class="btn btn--line" href="#sh-collection">Voir les pièces</a>
+        </div>
+      </div>
+      <nav class="sh-hero__cats" aria-label="Collections" data-reveal>
+        <a href="#/produits" data-voir="homme">Homme</a>
+        <a href="#/produits" data-voir="femme">Femme</a>
+      </nav>
+    </div>
+  </section>
+
+  <!-- 2. Engagements -->
+  <ul class="sh-promise" data-tone="dark" aria-label="Nos engagements">
+    <li data-reveal><b>Fabriqué au Maroc</b><span>Coupée et assemblée dans des ateliers marocains.</span></li>
+    <li data-reveal><b>Petites séries</b><span>Des pièces pensées pour durer plus longtemps qu’une saison.</span></li>
+    <li data-reveal><b>Livrée en coffret</b><span>Cuir embossé, poignée signée AKARBI.</span></li>
+    <li data-reveal><b>Le cercle ACHIRA</b><span>Ta première pièce t’ouvre le cercle.</span></li>
+  </ul>
+
+  <!-- 3. Homme / Femme -->
+  <section class="light paper-grain pad" data-tone="light">
+    <header class="sh-head">
+      <div>
+        <p class="eyebrow" data-reveal>Collections</p>
+        <h2 class="h2" data-split>Choisis ta silhouette.</h2>
+      </div>
+    </header>
+    <div class="sh-cats">
+      <a class="sh-cat" href="#/produits" data-voir="homme" data-clip>
+        <img src="img/portrait-homme.webp" alt="Un homme de dos, en veste Signature vert pétrole" loading="lazy">
+        <span class="sh-cat__txt"><span class="h3">Homme</span><span class="link">Voir les pièces <span>→</span></span></span>
+      </a>
+      <a class="sh-cat" href="#/produits" data-voir="femme" data-clip>
+        <img src="img/portrait-femme.webp" alt="Une femme en veste Signature ivoire et bordeaux" loading="lazy">
+        <span class="sh-cat__txt"><span class="h3">Femme</span><span class="link">Voir les pièces <span>→</span></span></span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 4. Les pièces -->
+  <section class="light paper-grain pad h-coll" data-tone="light" id="sh-collection" style="padding-top:0">
+    <header class="coll-head">
+      <p class="eyebrow" data-reveal>Nouveautés</p>
+      <h2 class="h3 coll-title" data-split>La collection</h2>
+    </header>
+    <div class="tabs" role="tablist" aria-label="Collection" data-tabs>
+      <button type="button" role="tab" aria-selected="true" data-tab="homme">Homme</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="femme">Femme</button>
+    </div>
+    <div class="coll-grid" data-products role="tabpanel" aria-label="Pièces de la collection"></div>
+    <div class="sh-coll-more" data-reveal><a class="btn btn--line" href="#/produits">Voir tous les produits</a></div>
+  </section>
+
+  <!-- 5. Le détail -->
+  <section class="pad" data-tone="dark" style="background:var(--p900)">
+    <header class="sh-head">
+      <div>
+        <p class="eyebrow" data-reveal>La signature</p>
+        <h2 class="h2" data-split>Le détail fait la pièce.</h2>
+      </div>
+      <a class="link" href="#/produits" data-reveal>Toute la collection <span>→</span></a>
+    </header>
+    <div class="trio">
+      <figure data-reveal><img src="img/d-cuir.webp" alt="Gros plan sur le cuir vert pétrole grain croco" loading="lazy"><figcaption><h3 class="h4">Le cuir</h3><p class="body">Un grain croco embossé qui prend la lumière.</p></figcaption></figure>
+      <figure data-reveal><img src="img/d-epaule.webp" alt="L'épaule de la veste avec son empiècement bordeaux" loading="lazy"><figcaption><h3 class="h4">La trace</h3><p class="body">L’empiècement d’épaule, contrasté, qui signe la silhouette.</p></figcaption></figure>
+      <figure data-reveal><img src="img/d-logo.webp" alt="Le monogramme AKARBI en métal près du zip" loading="lazy"><figcaption><h3 class="h4">Le monogramme</h3><p class="body">Le signe AKARBI en métal, côté cœur.</p></figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 6. Le coffret -->
+  <section class="light paper-grain pad ecrin" data-tone="light">
+    <figure class="ecrin__media" data-clip>
+      <img src="img/coffret.webp" alt="Le coffret AKARBI : cuir embossé vert pétrole et bordeaux, poignée en cuir, inscriptions cuivrées AKARBI, Trust your way, Chapter 01 Première trace" loading="lazy" width="1448" height="1086" data-parallax>
+    </figure>
+    <div class="ecrin__txt">
+      <p class="eyebrow" data-reveal>Le coffret — Chapter 01</p>
+      <h2 class="h2" data-split>Livrée dans son écrin.</h2>
+      <p class="body" data-reveal>Chaque pièce quitte l’atelier dans un coffret à sa mesure : cuir embossé, bande bordeaux, poignée signée AKARBI. Le premier geste reste le tien : l’ouvrir.</p>
+      <ul class="ecrin__list">
+        <li data-reveal><span class="num">01</span>Cuir embossé vert pétrole et bordeaux</li>
+        <li data-reveal><span class="num">02</span>Poignée en cuir signée AKARBI</li>
+        <li data-reveal><span class="num">03</span>Monogramme AK et finitions cuivrées</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 7. Savoir-faire -->
+  <section class="pad" data-tone="dark" style="background:var(--p950)">
+    <div class="split">
+      <div class="s-media" data-reveal><img src="img/a-trace.webp" alt="Un artisan trace un patron sur le cuir vert pétrole" loading="lazy"></div>
+      <div class="s-text">
+        <p class="eyebrow" data-reveal>Savoir-faire</p>
+        <h2 class="h2" data-split>Du geste à la pièce.</h2>
+        <p class="body" data-reveal>Tracer le patron, couper au plus juste, assembler, coudre point après point : chaque veste passe par les mains des ateliers marocains.</p>
+        <a class="link" href="#/univers" data-reveal>L’univers AKARBI <span>→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. ACHIRA -->
+  <section class="h-achira pad band-cta" data-tone="dark">
+    <p class="eyebrow" data-reveal>Le cercle AKARBI</p>
+    <h2 class="h2" data-split>Ta première pièce t’ouvre le cercle.</h2>
+    <p class="lead" data-reveal>Chaque veste AKARBI fait de toi un membre d’ACHIRA.</p>
+    <div class="row-cta" data-reveal style="justify-content:center">
+      <a class="btn btn--solid" href="#/produits">Acheter la veste</a>
+      <a class="btn btn--line" href="#/achira">Découvrir ACHIRA</a>
+    </div>
+  </section>
+
+</div>
+
+<!-- =================== ACCUEIL VIDÉO (caché, conservé) ===================
+     Pour le remettre en page d'accueil : ACCUEIL_VIDEO = true dans le script en bas de page. -->
+<div class="page" data-page="cinema" hidden>
 
   <!-- 1. Tannerie -->
   <section class="h-hero" data-tone="dark" id="h-tannerie">
@@ -2565,7 +2740,7 @@ html.rm .fin__paper { position: relative; min-height: 100vh; min-height: 100svh;
       if (portrait() === wasPortrait) return;
       wasPortrait = portrait();
       const page = $('.page:not([hidden])');
-      if (!page || page.dataset.page !== 'home') return;
+      if (!page || page.dataset.page !== 'cinema') return;
       const ratio = window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       route();
       requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -2822,6 +2997,9 @@ html.rm .fin__paper { position: relative; min-height: 100vh; min-height: 100svh;
   nav.addEventListener('focusin', () => nav.classList.remove('is-min'));
 
   /* ================= Routeur ================= */
+  // false : accueil boutique. true : l'accueil vidéo d'origine (page « cinema », conservée telle quelle) redevient l'accueil.
+  const ACCUEIL_VIDEO = false;
+  let voirTab = null;   // onglet Homme / Femme à ouvrir en arrivant sur Produits
   let ctx = null;
   function route() {
     const h = location.hash || '#/';
@@ -2829,6 +3007,7 @@ html.rm .fin__paper { position: relative; min-height: 100vh; min-height: 100svh;
     const parts = h.slice(2).split('/');
     let name = parts[0] || 'home';
     if (!['home', 'produits', 'produit', 'achira', 'univers', 'heritage'].includes(name)) name = 'home';
+    if (name === 'home' && ACCUEIL_VIDEO) name = 'cinema';
     const sel = name === 'heritage' && parts[1] ? selection(parts[1]) : null;
     if (name === 'heritage' && parts[1]) { if (!sel) { location.replace('#/heritage'); return; } name = 'selection'; }
     if (ctx) { ctx.revert(); ctx = null; }
@@ -2841,15 +3020,17 @@ html.rm .fin__paper { position: relative; min-height: 100vh; min-height: 100svh;
     viewer.close();
     if (name === 'heritage') renderHeritage();
     if (name === 'selection') renderSelection(sel.id);
+    if (name === 'produits' && voirTab) { const t = $('.page[data-page="produits"] [data-tabs]'); if (t) setTab(t, voirTab, false); }
+    voirTab = null;
     window.scrollTo(0, 0);
     nav.classList.remove('is-min');
     const page = $(`.page[data-page="${name}"]`);
     document.title = name === 'produit' ? `${[PRODUCTS[parts[1]].name, PRODUCTS[parts[1]].color].filter(Boolean).join(' ')} — AKARBI`
       : name === 'selection' ? `${sel.titre} — Héritage AKARBI`
-      : { home: 'AKARBI — Trust your way', produits: 'Produits — AKARBI', heritage: 'Héritage — AKARBI', achira: 'ACHIRA — AKARBI', univers: 'Univers AKARBI' }[name];
+      : { home: 'AKARBI — Trust your way', cinema: 'AKARBI — Trust your way', produits: 'Produits — AKARBI', heritage: 'Héritage — AKARBI', achira: 'ACHIRA — AKARBI', univers: 'Univers AKARBI' }[name];
     ctx = gsap.context(() => {
       if (RM) { initReduced(page); return; }
-      if (name === 'home') initHome(page); else reveals(page);
+      if (name === 'cinema') initHome(page); else reveals(page);
     });
     requestAnimationFrame(() => { framePositions(); ScrollTrigger.refresh(); navTick(); });
   }
@@ -2857,6 +3038,7 @@ html.rm .fin__paper { position: relative; min-height: 100vh; min-height: 100svh;
     const a = e.target.closest('a[href^="#"]');
     if (!a) return;
     const href = a.getAttribute('href');
+    if (a.dataset.voir) voirTab = a.dataset.voir;
     if (href.startsWith('#/')) {
       if (href === location.hash) { e.preventDefault(); gsap.to(window, { scrollTo: 0, duration: 1, ease: 'power2.inOut' }); }
       return;
@@ -2920,7 +3102,7 @@ html.rm .fin__paper { position: relative; min-height: 100vh; min-height: 100svh;
     });
   }
   function applyHome(c) {
-    const page = $('.page[data-page="home"]');
+    const page = $('.page[data-page="cinema"]');
     const S = (id) => $('#' + id, page);
     const f3 = (x) => (Math.round(x * 1000) / 1000).toString();
     if (c.tannerie) {
