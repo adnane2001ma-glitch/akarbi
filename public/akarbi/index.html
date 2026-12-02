@@ -4,7 +4,7 @@
    Onglet fermé puis rouvert : le cookie de session peut survivre, on le supprime et on renvoie au compte à rebours.
    Ouverture et empreintes : identiques à lib/lancement.ts */
 (function () {
-  if (Date.now() >= Date.parse('2026-12-07T20:00:00+01:00')) return;
+  if (Date.now() >= Date.parse('2027-01-01T20:00:00+01:00')) return;
   var m = null;
   try { m = JSON.parse(sessionStorage.getItem('akarbi-acces') || 'null'); } catch (e) {}
   if (m && ['jy3hkq7vcx', '3ny3uwjwry'].indexOf(m.h) !== -1) return;
