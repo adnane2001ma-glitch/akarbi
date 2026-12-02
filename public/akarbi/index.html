@@ -781,8 +781,11 @@ html.rm .fin__paper { position: relative; min-height: 100vh; min-height: 100svh;
 }
 
 /* ---------- Accueil boutique ---------- */
-.sh-hero { min-height: 100vh; min-height: 100svh; display: grid; align-items: end; overflow: hidden; background: var(--p950); }
-.sh-hero > img { object-position: 50% 40%; }
+.sh-hero { min-height: 100vh; min-height: 100svh; display: grid; align-items: end; overflow: hidden; background: var(--p950); clip-path: inset(0); }
+/* la photo reste fixe à l'écran, la page glisse par-dessus (comme Univers) */
+.sh-hero > img { position: fixed; height: 100vh; height: 100lvh; object-position: 50% 40%; }
+.sh-logo { display: grid; gap: 18px; justify-items: start; color: var(--ivory); filter: drop-shadow(0 4px 40px rgba(0, 0, 0, .45)); }
+.sh-logo svg { width: clamp(220px, 28vw, 400px); height: auto; }
 .sh-hero::after { content: ''; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, rgba(5, 15, 12, .5) 0%, rgba(5, 15, 12, 0) 24%, rgba(5, 15, 12, .1) 52%, rgba(5, 15, 12, .92) 100%),
               linear-gradient(90deg, rgba(5, 15, 12, .7) 0%, rgba(5, 15, 12, 0) 48%); }
@@ -842,7 +845,9 @@ html.film-on, html.film-on body { overflow: hidden; }
 }
 @media (max-aspect-ratio: 1/1) {
   /* téléphone : la veste entière dans le haut de l'écran, le texte dessous */
-  .sh-hero > img { top: 64px; bottom: auto; left: -40%; width: 180%; max-width: none; height: 56%; object-position: 50% 50%;
+  .sh-hero__in { padding-top: calc(70px + 42vh); padding-top: calc(70px + 42svh); }
+  .sh-logo svg { width: min(62vw, 300px); }
+  .sh-hero > img { top: 70px; bottom: auto; left: -12%; width: 124%; max-width: none; height: 46vh; height: 46svh; object-position: 50% 50%;
     -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 72%, transparent 100%); }
 }
 @media (max-width: 560px) {
@@ -921,14 +926,14 @@ html.film-on, html.film-on body { overflow: hidden; }
     <div class="sh-hero__in">
       <div class="sh-hero__txt">
         <p class="eyebrow" data-reveal>Chapter 01 — Première trace</p>
-        <h1 class="h2" data-split>Veste Signature</h1>
-        <p class="lead" data-reveal>Cuir embossé grain croco, fabriqué au Maroc en petites séries.</p>
-        <div class="row-cta" data-reveal>
+        <h1 class="sh-logo" data-reveal data-logo><span class="vh">AKARBI</span></h1>
+        <p class="lead" data-reveal>Maison marocaine de cuir contemporain.</p>
+        <div class="row-cta">
           <a class="btn btn--solid" href="#/produits">Découvrir la collection</a>
           <a class="btn btn--line" href="#sh-collection">Voir les pièces</a>
         </div>
       </div>
-      <nav class="sh-hero__cats" aria-label="Collections" data-reveal>
+      <nav class="sh-hero__cats" aria-label="Collections">
         <button type="button" data-film-open>Voir le film <span aria-hidden="true">▶</span></button>
         <a href="#/produits" data-voir="homme">Homme</a>
         <a href="#/produits" data-voir="femme">Femme</a>
@@ -3014,10 +3019,15 @@ html.film-on, html.film-on body { overflow: hidden; }
 
   /* ================= Barre de navigation ================= */
   const nav = $('#nav');
+  const navFull = window.matchMedia('(max-width: 900px)');
+  // logo AKARBI de l'accueil : même dessin que celui de la barre
+  $$('[data-logo]').forEach((h) => { const w = $('.nav__word svg', nav); if (w) h.appendChild(w.cloneNode(true)); });
   let lastY = window.scrollY;
   function navTick() {
     const y = window.scrollY;
-    if (!nav.matches(':hover') && !nav.contains(document.activeElement) && !mm.classList.contains('open')) {
+    // téléphone et tablette : la barre complète reste toujours visible en haut
+    if (navFull.matches) nav.classList.remove('is-min');
+    else if (!nav.matches(':hover') && !nav.contains(document.activeElement) && !mm.classList.contains('open')) {
       if (y > 140 && y > lastY + 4) nav.classList.add('is-min');
       else if (y < lastY - 4 || y < 140) nav.classList.remove('is-min');
     }
