@@ -10,10 +10,8 @@ export default function Tableau() {
   const [produits, setProduits] = useState<Produit[] | null>(null)
   const [erreur, setErreur] = useState('')
   const [occupe, setOccupe] = useState('')
-  const [onglet, setOnglet] = useState<'homme' | 'femme'>('homme')
-  const champOrdre = onglet === 'femme' ? 'ordre_femme' : 'ordre'
-  const rang = (p: Produit) => (onglet === 'femme' ? p.ordre_femme ?? p.ordre : p.ordre)
-  const liste = produits && [...produits].filter((p) => p[onglet]).sort((a, b) => rang(a) - rang(b))
+  // collection unisexe : un seul ordre d'affichage
+  const liste = produits && [...produits].sort((a, b) => a.ordre - b.ordre)
 
   const charger = () => api<Produit[]>('/api/admin/produits').then(setProduits).catch((e) => setErreur(e.message))
   useEffect(() => { charger() }, [])
@@ -40,7 +38,7 @@ export default function Tableau() {
       const l = [...liste!]
       ;[l[i], l[i + d]] = [l[i + d], l[i]]
       await Promise.all(
-        l.map((p, k) => (p[champOrdre] === (k + 1) * 10 ? null : api(`/api/admin/produits/${p.id}`, { method: 'PATCH', body: JSON.stringify({ [champOrdre]: (k + 1) * 10 }) }))),
+        l.map((p, k) => (p.ordre === (k + 1) * 10 ? null : api(`/api/admin/produits/${p.id}`, { method: 'PATCH', body: JSON.stringify({ ordre: (k + 1) * 10 }) }))),
       )
     })
 
@@ -66,16 +64,7 @@ export default function Tableau() {
 
           {!produits && !erreur && <p className="a-aide">Chargement…</p>}
           {produits?.length === 0 && <p className="a-aide">Aucun produit pour l’instant. Crée le premier.</p>}
-          {!!produits?.length && (
-            <div className="a-ligne">
-              <span className="a-aide">Ordre d’affichage dans l’onglet :</span>
-              <div className="a-puces">
-                {(['homme', 'femme'] as const).map((o) => (
-                  <button key={o} type="button" className="a-puce" aria-pressed={onglet === o} onClick={() => setOnglet(o)}>{o === 'homme' ? 'Homme' : 'Femme'}</button>
-                ))}
-              </div>
-            </div>
-          )}
+          {!!produits?.length && <p className="a-aide" style={{ margin: 0 }}>Les flèches règlent l’ordre d’affichage sur le site.</p>}
 
           <div className="a-produits">
             {liste?.map((p, i) => (
@@ -85,7 +74,7 @@ export default function Tableau() {
                   <h3>{p.nom}{p.coloris && ` — ${p.coloris}`}</h3>
                   <p>
                     <span className={`a-badge ${p.publie ? 'a-badge--on' : 'a-badge--off'}`}>{p.publie ? 'En ligne' : 'Masqué'}</span>
-                    {[p.categorie, formatPrix(p.prix_eur, p.prix_mad), p.tailles.join(' · ') || 'Aucune taille', [p.homme && 'Homme', p.femme && 'Femme'].filter(Boolean).join(' & ')]
+                    {[p.categorie, formatPrix(p.prix_eur, p.prix_mad), p.tailles.join(' · ') || 'Aucune taille']
                       .filter(Boolean)
                       .join('  ·  ')}
                   </p>

@@ -312,8 +312,6 @@ export default function EditeurProduit() {
           <section className="a-carte a-pile">
             <h2 className="a-h2">Où l’afficher</h2>
             <div className="a-ligne" style={{ gap: 24 }}>
-              <label className="a-case"><input type="checkbox" checked={p.homme} onChange={(e) => maj('homme', e.target.checked)} /> Onglet Homme</label>
-              <label className="a-case"><input type="checkbox" checked={p.femme} onChange={(e) => maj('femme', e.target.checked)} /> Onglet Femme</label>
               <label className="a-case"><input type="checkbox" checked={p.publie} onChange={(e) => maj('publie', e.target.checked)} /> <b>Visible sur le site</b></label>
             </div>
             {!p.publie && <p className="a-aide" style={{ margin: 0 }}>Le produit est enregistré mais reste invisible pour les visiteurs tant que cette case n’est pas cochée.</p>}

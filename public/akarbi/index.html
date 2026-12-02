@@ -935,8 +935,6 @@ html.film-on, html.film-on body { overflow: hidden; }
       </div>
       <nav class="sh-hero__cats" aria-label="Collections">
         <button type="button" data-film-open>Voir le film <span aria-hidden="true">▶</span></button>
-        <a href="#/produits" data-voir="homme">Homme</a>
-        <a href="#/produits" data-voir="femme">Femme</a>
       </nav>
     </div>
   </section>
@@ -949,22 +947,22 @@ html.film-on, html.film-on body { overflow: hidden; }
     <li data-reveal><b>Le cercle ACHIRA</b><span>Ta première pièce t’ouvre le cercle.</span></li>
   </ul>
 
-  <!-- 3. Homme / Femme -->
+  <!-- 3. Deux coloris, unisexe -->
   <section class="light paper-grain pad" data-tone="light">
     <header class="sh-head">
       <div>
-        <p class="eyebrow" data-reveal>Collections</p>
-        <h2 class="h2" data-split>Choisis ta silhouette.</h2>
+        <p class="eyebrow" data-reveal>Unisexe</p>
+        <h2 class="h2" data-split>Une veste, deux coloris.</h2>
       </div>
     </header>
     <div class="sh-cats">
-      <a class="sh-cat" href="#/produits" data-voir="homme" data-clip>
-        <img src="img/portrait-homme.webp" alt="Un homme de dos, en veste Signature vert pétrole" loading="lazy">
-        <span class="sh-cat__txt"><span class="h3">Homme</span><span class="link">Voir les pièces <span>→</span></span></span>
+      <a class="sh-cat" href="#/produit/petrole" data-clip>
+        <img src="img/portrait-homme.webp" alt="La veste Signature vert pétrole, portée de dos" loading="lazy">
+        <span class="sh-cat__txt"><span class="h3">Pétrole</span><span class="link">Voir la pièce <span>→</span></span></span>
       </a>
-      <a class="sh-cat" href="#/produits" data-voir="femme" data-clip>
-        <img src="img/portrait-femme.webp" alt="Une femme en veste Signature ivoire et bordeaux" loading="lazy">
-        <span class="sh-cat__txt"><span class="h3">Femme</span><span class="link">Voir les pièces <span>→</span></span></span>
+      <a class="sh-cat" href="#/produit/ivoire" data-clip>
+        <img src="img/portrait-femme.webp" alt="La veste Signature ivoire et bordeaux, portée" loading="lazy">
+        <span class="sh-cat__txt"><span class="h3">Ivoire &amp; Bordeaux</span><span class="link">Voir la pièce <span>→</span></span></span>
       </a>
     </div>
   </section>
@@ -975,11 +973,7 @@ html.film-on, html.film-on body { overflow: hidden; }
       <p class="eyebrow" data-reveal>Nouveautés</p>
       <h2 class="h3 coll-title" data-split>La collection</h2>
     </header>
-    <div class="tabs" role="tablist" aria-label="Collection" data-tabs>
-      <button type="button" role="tab" aria-selected="true" data-tab="homme">Homme</button>
-      <button type="button" role="tab" aria-selected="false" data-tab="femme">Femme</button>
-    </div>
-    <div class="coll-grid" data-products role="tabpanel" aria-label="Pièces de la collection"></div>
+    <div class="coll-grid" data-products aria-label="Pièces de la collection"></div>
     <div class="sh-coll-more" data-reveal><a class="btn btn--line" href="#/produits">Voir tous les produits</a></div>
   </section>
 
@@ -1099,11 +1093,7 @@ html.film-on, html.film-on body { overflow: hidden; }
       <p class="eyebrow" data-reveal>Chapter 01 — Première trace</p>
       <h2 class="h3 coll-title" data-split>La collection</h2>
     </header>
-    <div class="tabs" role="tablist" aria-label="Collection" data-tabs>
-      <button type="button" role="tab" aria-selected="true" data-tab="homme">Homme</button>
-      <button type="button" role="tab" aria-selected="false" data-tab="femme">Femme</button>
-    </div>
-    <div class="coll-grid" data-products role="tabpanel" aria-label="Pièces de la collection"></div>
+    <div class="coll-grid" data-products aria-label="Pièces de la collection"></div>
   </section>
 
   <!-- 4. Atelier -->
@@ -1159,8 +1149,8 @@ html.film-on, html.film-on body { overflow: hidden; }
         <h2 class="h3">Deux parcours. Une même envie d’avancer.</h2>
       </header>
       <div class="pa__portraits">
-        <figure data-pa-left><div class="ph"><img src="img/portrait-homme.webp" alt="Un homme de dos, en veste Signature vert pétrole" loading="lazy"></div><figcaption><a href="#/produit/petrole">Pour Homme</a></figcaption></figure>
-        <figure data-pa-right><div class="ph"><img src="img/portrait-femme.webp" alt="Une femme en veste Signature ivoire et bordeaux" loading="lazy"></div><figcaption><a href="#/produit/ivoire">Pour Femme</a></figcaption></figure>
+        <figure data-pa-left><div class="ph"><img src="img/portrait-homme.webp" alt="La veste Signature vert pétrole, portée de dos" loading="lazy"></div><figcaption><a href="#/produit/petrole">Pétrole</a></figcaption></figure>
+        <figure data-pa-right><div class="ph"><img src="img/portrait-femme.webp" alt="La veste Signature ivoire et bordeaux, portée" loading="lazy"></div><figcaption><a href="#/produit/ivoire">Ivoire &amp; Bordeaux</a></figcaption></figure>
       </div>
       <div class="ov ov--c" data-pa-t="0.24,0.33"><p class="lead lead--xl" data-part>Ils ne se connaissent pas.</p></div>
       <div class="ov ov--c" data-pa-t="0.35,0.45"><p class="lead lead--xl" data-part>Ils portent le même signe.</p></div>
@@ -1267,11 +1257,7 @@ html.film-on, html.film-on body { overflow: hidden; }
         </details>
       </aside>
       <div class="pr-main">
-    <div class="tabs" role="tablist" aria-label="Collection" data-tabs>
-      <button type="button" role="tab" aria-selected="true" data-tab="homme">Homme</button>
-      <button type="button" role="tab" aria-selected="false" data-tab="femme">Femme</button>
-    </div>
-    <div class="coll-grid" data-products data-filtrable role="tabpanel" aria-label="Pièces de la collection"></div>
+    <div class="coll-grid" data-products data-filtrable aria-label="Pièces de la collection"></div>
       </div>
     </div>
   </section>
@@ -1779,7 +1765,7 @@ html.film-on, html.film-on body { overflow: hidden; }
     else Object.assign(TRI, { cat: '', coloris: [], taille: '', herit: '' });
     const grid = $('[data-products][data-filtrable]');
     const cle = Object.keys(d)[0];
-    renderGrid(grid, grid.dataset.tab || 'homme');
+    renderGrid(grid);
     // le focus reste sur le choix qui vient d'être fait
     const meme = cle && cle !== 'triReset' && $(`[data-tri] [data-${cle.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase())}="${CSS.escape(d[cle])}"]`);
     if (meme) meme.focus();
@@ -1804,13 +1790,12 @@ html.film-on, html.film-on body { overflow: hidden; }
       ${cl.length > 1 ? `<p class="pcard__colors">${cl.map((x) => `<i style="background:${esc(x.swatch)}" title="${esc(x.color)}"></i>`).join('')}<span>${cl.length} coloris</span></p>` : ''}
     </article>`;
   }
-  function renderGrid(grid, tab) {
-    const cle = tab === 'femme' ? 'of' : 'o';
-    const liste = Object.values(PRODUCTS).filter((p) => p[tab] !== false).sort((a, b) => (a[cle] ?? 0) - (b[cle] ?? 0));
+  // collection unisexe : toutes les pièces, dans l'ordre réglé depuis le dashboard
+  function renderGrid(grid) {
+    const liste = Object.values(PRODUCTS).sort((a, b) => (a.o ?? 0) - (b.o ?? 0));
     if (grid.hasAttribute('data-filtrable')) {
       const res = trier(liste);
       grid.innerHTML = res.length ? res.map(cardHTML).join('') : '<div class="pr-vide"><p>Aucune pièce ne correspond à ces choix.</p><button type="button" class="pr-reset" data-tri-reset>Tout afficher</button></div>';
-      grid.dataset.tab = tab;
       return;
     }
     const cats = [...new Set(liste.map((p) => p.cat).filter(Boolean))];
@@ -1820,7 +1805,6 @@ html.film-on, html.film-on body { overflow: hidden; }
       ? `<div class="cats" role="group" aria-label="Catégories">${['', ...cats].map((c) => `<button type="button" data-cat="${esc(c)}" aria-pressed="${c === cat}">${c ? esc(c) : 'Tout'}</button>`).join('')}</div>`
       : '';
     grid.innerHTML = filtres + liste.filter((p) => !cat || p.cat === cat).map(cardHTML).join('');
-    grid.dataset.tab = tab;
     grid.dataset.cat = cat;
   }
   document.addEventListener('click', (e) => {
@@ -1828,37 +1812,15 @@ html.film-on, html.film-on body { overflow: hidden; }
     if (!b) return;
     const grid = b.closest('[data-products]');
     grid.dataset.cat = b.dataset.cat;
-    renderGrid(grid, grid.dataset.tab);
+    renderGrid(grid);
     if (window.ScrollTrigger) ScrollTrigger.refresh();
   });
   function renderCards() {
-    $$('[data-products]').forEach((el) => renderGrid(el, 'homme'));
-    $$('[data-tabs] [data-tab]').forEach((b) => { b.tabIndex = b.getAttribute('aria-selected') === 'true' ? 0 : -1; });
-  }
-  function setTab(tabs, tab, animate) {
-    tabs.querySelectorAll('[data-tab]').forEach((b) => { b.setAttribute('aria-selected', b.dataset.tab === tab); b.tabIndex = b.dataset.tab === tab ? 0 : -1; });
-    const grid = tabs.nextElementSibling;
-    if (!grid || grid.dataset.tab === tab) return;
-    if (!animate || RM) { renderGrid(grid, tab); return; }
-    gsap.to(grid, { autoAlpha: 0, y: 10, duration: 0.25, ease: 'power1.in', onComplete: () => {
-      renderGrid(grid, tab);
-      gsap.fromTo(grid, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power3.out' });
-    } });
+    $$('[data-products]').forEach((el) => renderGrid(el));
   }
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-tabs] [data-tab]');
-    if (t) { setTab(t.closest('[data-tabs]'), t.dataset.tab, true); return; }
     const an = e.target.closest('[data-anchor]');
     if (an) { e.preventDefault(); gsap.to(window, { scrollTo: { y: '#h-collection' }, duration: 1.4, ease: 'power2.inOut' }); }
-  });
-  // onglets au clavier : flèches, Début, Fin
-  document.addEventListener('keydown', (e) => {
-    const t = e.target.closest && e.target.closest('[data-tabs] [data-tab]');
-    if (!t || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
-    const list = $$('[data-tab]', t.closest('[data-tabs]'));
-    let i = list.indexOf(t);
-    i = e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + list.length) % list.length;
-    e.preventDefault(); list[i].focus(); setTab(t.closest('[data-tabs]'), list[i].dataset.tab, true);
   });
 
   function renderProduct(id) {
@@ -3055,7 +3017,6 @@ html.film-on, html.film-on body { overflow: hidden; }
   /* ================= Routeur ================= */
   // false : accueil boutique. true : l'accueil vidéo d'origine (page « cinema », conservée telle quelle) redevient l'accueil.
   const ACCUEIL_VIDEO = false;
-  let voirTab = null;   // onglet Homme / Femme à ouvrir en arrivant sur Produits
   let ctx = null;
   function route() {
     const h = location.hash || '#/';
@@ -3076,8 +3037,6 @@ html.film-on, html.film-on body { overflow: hidden; }
     viewer.close();
     if (name === 'heritage') renderHeritage();
     if (name === 'selection') renderSelection(sel.id);
-    if (name === 'produits' && voirTab) { const t = $('.page[data-page="produits"] [data-tabs]'); if (t) setTab(t, voirTab, false); }
-    voirTab = null;
     window.scrollTo(0, 0);
     nav.classList.remove('is-min');
     const page = $(`.page[data-page="${name}"]`);
@@ -3094,7 +3053,6 @@ html.film-on, html.film-on body { overflow: hidden; }
     const a = e.target.closest('a[href^="#"]');
     if (!a) return;
     const href = a.getAttribute('href');
-    if (a.dataset.voir) voirTab = a.dataset.voir;
     if (href.startsWith('#/')) {
       if (href === location.hash) { e.preventDefault(); gsap.to(window, { scrollTo: 0, duration: 1, ease: 'power2.inOut' }); }
       return;
