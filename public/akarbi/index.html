@@ -147,6 +147,15 @@ ul, ol { list-style: none; }
 .nav.is-min .nav__word, .nav.is-min .nav__links, .nav.is-min .nav__cart, .nav.is-min .nav__menu { max-width: 0; padding-left: 0; padding-right: 0; opacity: 0; pointer-events: none; }
 .nav.is-min .nav__mono { transform: translateY(2px) scale(1.7); filter: drop-shadow(0 1px 8px rgba(0, 0, 0, .45)); }
 .nav.is-min[data-tone="light"] .nav__mono { color: var(--p800); filter: none; }
+.nav.is-min .nav__brand { cursor: pointer; }
+/* en haut de page : la barre prend toute la largeur ; en descendant : le logo seul ; un toucher sur le logo : la pilule */
+.nav { transition: top .6s var(--ease); }
+.nav.is-top { top: 0; }
+.nav.is-top .nav__pill { width: 100%; border-radius: 0; border-width: 0 0 1px; padding: calc(14px + env(safe-area-inset-top, 0px)) var(--gut) 14px;
+  background: linear-gradient(180deg, rgba(5, 15, 12, .78), rgba(5, 15, 12, .42)); border-color: rgba(238, 229, 211, .1); }
+.nav.is-top[data-tone="light"] .nav__pill { background: rgba(15, 38, 31, .92); border-color: rgba(15, 38, 31, .2); }
+.nav.is-top .nav__links { flex: 1; justify-content: center; max-width: none; }
+.nav.is-top .nav__compte { margin-left: auto; }
 
 /* ---------- Pages ---------- */
 .page { position: relative; }
@@ -886,7 +895,7 @@ html.film-on, html.film-on body { overflow: hidden; }
 })();
 </script>
 
-<header class="nav" id="nav" data-tone="dark">
+<header class="nav is-top" id="nav" data-tone="dark">
   <nav class="nav__pill" aria-label="Navigation principale">
     <a class="nav__brand" href="#/" aria-label="AKARBI, accueil"><span class="nav__mono"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 716" fill="currentColor" fill-rule="evenodd"><path d="M1090,36 L783,36 L845,126 L620,394 L617,393 L618,0 L604,10 L372,237 L367,235 L276,127 L334,36 L39,36 L57,62 L265,320 L0,620 L313,620 L256,539 L352,431 L501,612 L530,652 L566,715 L583,675 L620,615 L667,553 L785,409 L901,540 L843,620 L1139,620 L1014,467 L873,302Z M111,71 L266,70 L268,74 L230,128 L368,290 L581,82 L584,491 L890,129 L852,75 L852,70 L1014,70 L1015,74 L903,208 L829,303 L1066,585 L914,585 L945,538 L789,355 L786,355 L638,534 L598,586 L564,641 L531,593 L354,378 L212,537 L212,541 L244,581 L245,586 L80,586 L79,582 L311,322Z M525,222 L405,339 L409,348 L522,481 L525,450Z M488,304 L490,389 L451,345 L451,341Z"/></svg></span><span class="nav__word"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 717 296" fill="currentColor" fill-rule="evenodd"><path d="M676,1 L676,274 L673,277 L657,276 L657,295 L699,295 L703,292 L700,265 L699,210 L700,20 L716,16 L716,2Z M554,1 L553,293 L575,293 L653,214 L644,198 L601,145 L642,96 L649,83 L577,2Z M583,158 L632,215 L579,268 L577,168Z M581,31 L622,80 L625,89 L583,139 L578,142 L576,96 L579,32Z M149,1 L147,292 L173,293 L175,291 L172,179 L178,152 L181,150 L227,293 L254,293 L255,288 L230,222 L202,137 L193,117 L207,78 L241,2 L228,1 L180,114 L177,126 L173,130 L171,121 L176,1Z M433,1 L430,292 L456,292 L456,178 L464,166 L469,163 L482,209 L484,226 L500,292 L502,294 L529,293 L489,140 L489,133 L523,92 L523,87 L454,0Z M459,29 L493,71 L506,91 L457,155 L456,72 L457,30Z M335,0 L328,27 L309,148 L282,292 L315,293 L317,291 L317,278 L298,276 L297,270 L328,100 L334,83 L364,225 L375,292 L401,293 L403,292 L403,286 L364,104 L348,17 L343,1Z M53,0 L48,11 L12,232 L0,291 L1,293 L34,292 L34,278 L17,276 L15,271 L48,86 L51,83 L83,232 L93,292 L121,293 L68,31 L61,3 L58,0Z"/></svg></span></a>
     <div class="nav__links">
@@ -2984,17 +2993,28 @@ html.film-on, html.film-on body { overflow: hidden; }
 
   /* ================= Barre de navigation ================= */
   const nav = $('#nav');
-  const navFull = window.matchMedia('(max-width: 900px)');
+  let navPin = -1;   // position où le logo a été touché pour rouvrir la pilule
+  // logo seul : le toucher rouvre la barre (taille moyenne) au lieu de ramener à l'accueil
+  $('.nav__brand', nav).addEventListener('click', (e) => {
+    if (!nav.classList.contains('is-min')) return;
+    e.preventDefault(); e.stopPropagation();
+    nav.classList.remove('is-min');
+    navPin = window.scrollY;
+    e.currentTarget.blur();   // sinon le focus garderait la barre ouverte pour toujours
+  });
   // logo AKARBI de l'accueil : même dessin que celui de la barre
   $$('[data-logo]').forEach((h) => { const w = $('.nav__word svg', nav); if (w) h.appendChild(w.cloneNode(true)); });
   let lastY = window.scrollY;
   function navTick() {
     const y = window.scrollY;
-    // téléphone et tablette : la barre complète reste toujours visible en haut
-    if (navFull.matches) nav.classList.remove('is-min');
+    // 1. en haut : pleine largeur ; 2. en descendant : le logo seul ; 3. en remontant ou logo touché : la pilule
+    const enHaut = y < 24;
+    nav.classList.toggle('is-top', enHaut);
+    if (enHaut) { nav.classList.remove('is-min'); navPin = -1; }
     else if (!nav.matches(':hover') && !nav.contains(document.activeElement) && !mm.classList.contains('open')) {
-      if (y > 140 && y > lastY + 4) nav.classList.add('is-min');
-      else if (y < lastY - 4 || y < 140) nav.classList.remove('is-min');
+      // après un toucher sur le logo, la pilule reste tant qu'on n'a pas redescendu franchement
+      if (y > 140 && y > lastY + 4 && (navPin < 0 || y > navPin + 120)) { nav.classList.add('is-min'); navPin = -1; }
+      else if (y < lastY - 4) nav.classList.remove('is-min');
     }
     nav.classList.toggle('is-solid', y > 40);
     lastY = y;
