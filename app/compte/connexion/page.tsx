@@ -19,6 +19,7 @@ function Connexion() {
   const [mode, setMode] = useState<'connexion' | 'inscription'>(params.get('mode') === 'inscription' ? 'inscription' : 'connexion')
   const [erreur, setErreur] = useState(params.get('erreur') === 'lien' ? 'Ce lien n’est plus valide. Connecte-toi ou demande un nouveau lien.' : '')
   const [envoi, setEnvoi] = useState(false)
+  const achat = params.get('achat') === '1'
   const deconnecte = params.get('deconnecte') === '1'
   const [aConfirmer, setAConfirmer] = useState('')
   const [f, setF] = useState({ email: '', motDePasse: '', prenom: '', nom: '', telephone: '', date_naissance: '', ville: '', pays: 'Maroc', newsletter: false, accepte: false })
@@ -99,6 +100,7 @@ function Connexion() {
         <p className="a-sous">{mode === 'connexion' ? 'Connecte-toi à ton compte AKARBI.' : 'Crée ton compte pour commander, garder tes favoris et suivre tes pièces.'}</p>
       </div>
 
+      {achat && !erreur && <p className="a-msg a-msg--ok" role="status">Il te faut un profil pour acheter. Tu reviendras ensuite à la boutique.</p>}
       {deconnecte && !erreur && <p className="a-msg a-msg--ok" role="status">Tu es déconnecté. À bientôt.</p>}
 
       <div className="c-onglets" role="tablist">
@@ -144,7 +146,7 @@ function Connexion() {
               <input type="date" max={new Date().toISOString().slice(0, 10)} value={f.date_naissance} onChange={maj('date_naissance')} />
               <small>Pour une attention le jour de ton anniversaire.</small>
             </label>
-            <label className="a-case"><input type="checkbox" checked={f.newsletter} onChange={maj('newsletter')} /> <span>Recevoir les nouvelles d’AKARBI par email</span></label>
+            <label className="a-case"><input type="checkbox" checked={f.newsletter} onChange={maj('newsletter')} /> <span>Rejoindre le cercle : recevoir les messages d’AKARBI par email (facultatif)</span></label>
             <label className="a-case"><input type="checkbox" required checked={f.accepte} onChange={maj('accepte')} /> <span>J’accepte la <a href="/akarbi-gate/confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a></span></label>
           </>
         )}

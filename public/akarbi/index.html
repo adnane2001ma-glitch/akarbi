@@ -391,6 +391,27 @@ section { position: relative; }
 .acc .acc__in { padding: 0 0 20px; color: var(--ink2); font-size: 15px; }
 .acc ul li { padding-left: 18px; position: relative; }
 .acc ul li::before { content: ''; position: absolute; left: 0; top: .72em; width: 8px; height: 1px; background: var(--achira); }
+/* visiteur ou membre : ce que la pièce propose à chacun */
+.prod__profil { display: grid; gap: 14px; padding: 20px; border-radius: 14px; border: 1px solid rgba(16, 35, 29, .22); color: var(--ink); }
+.prod__profil b { font: 400 22px/1.15 var(--serif); font-style: italic; }
+.prod__profil p { font: 400 14px/1.6 var(--sans); color: var(--ink2); }
+.prod__profil .btn { min-height: 46px; padding: 0 20px; letter-spacing: .14em; }
+.prod__profil-act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.prod__profil-lien { min-height: 44px; font: 500 14px/1 var(--sans); color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.prod__profil--membre { border-color: var(--achira); }
+.prod__profil-num { font: 600 11px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--achira); }
+.profil-alerte { margin: auto; width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 32px 28px 22px; border: 0; border-radius: 20px; background: var(--paper); color: var(--ink); text-align: center; }
+.profil-alerte::backdrop { background: rgba(3, 6, 5, .62); }
+.profil-alerte[open] { animation: profil-entre .4s var(--ease); }
+@keyframes profil-entre { from { opacity: 0; transform: translateY(16px); } }
+.rm .profil-alerte[open] { animation: none; }
+.profil-alerte svg { width: 44px; height: auto; margin: 0 auto 16px; color: var(--achira); }
+.profil-alerte h2 { font: italic 400 30px/1.1 var(--serif); color: var(--ink); }
+.profil-alerte p { margin: 12px 0 22px; font: 400 15px/1.6 var(--sans); color: var(--ink2); }
+.profil-alerte__act { display: grid; gap: 10px; }
+.profil-alerte .btn--solid { background: var(--ink); color: var(--ivory); }
+.profil-alerte .btn--line { border-color: rgba(16, 35, 29, .3); color: var(--ink); }
+.profil-alerte__non { min-height: 44px; font: 400 14px/1 var(--sans); color: var(--ink2); text-decoration: underline; text-underline-offset: 4px; }
 .prod__achira { display: flex; gap: 16px; align-items: center; padding: 18px; border-radius: 14px; background: #e3d6bd; color: var(--ink); font-size: 14px; }
 .prod__achira svg { width: 36px; flex: none; color: var(--p800); }
 
@@ -1601,6 +1622,16 @@ html.film-on, html.film-on body { overflow: hidden; }
     </div>
   </div>
 </aside>
+<dialog class="profil-alerte" data-profil-alerte aria-labelledby="profil-titre" aria-describedby="profil-texte">
+  <span data-profil-logo aria-hidden="true"></span>
+  <h2 id="profil-titre">Il te faut un profil</h2>
+  <p id="profil-texte"></p>
+  <div class="profil-alerte__act">
+    <button type="button" class="btn btn--solid" data-profil-aller="inscription">Créer mon profil</button>
+    <button type="button" class="btn btn--line" data-profil-aller="connexion">J’ai déjà un profil</button>
+    <button type="button" class="profil-alerte__non" data-profil-fermer>Continuer à regarder</button>
+  </div>
+</dialog>
 <div class="toast" role="status" aria-live="polite" data-toast></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -1655,8 +1686,50 @@ html.film-on, html.film-on body { overflow: hidden; }
   const coloris = (p) => Object.values(PRODUCTS).filter((x) => x.name === p.name);
 
   /* ================= Compte client ================= */
-  const COMPTE = { connecte: false, prenom: '', favoris: [] };
-  const versConnexion = (suite) => { window.top.location.href = '/compte/connexion?suite=' + encodeURIComponent(suite); };
+  // numero : carte du cercle. cercle : reçoit les messages (null = inconnu)
+  const COMPTE = { connecte: false, prenom: '', numero: null, cercle: null, favoris: [] };
+  const versConnexion = (suite, mode) => { window.top.location.href = '/compte/connexion?' + new URLSearchParams({ mode, achat: '1', suite }); };
+  const urlPiece = (id) => '/akarbi/index.html#/produit/' + id;
+
+  // Alerte « profil » : un visiteur regarde tout, mais il faut un profil pour acheter.
+  // La pièce choisie est gardée sur l'appareil et rejoint le panier au retour.
+  const CHOIX = 'akarbi-choix';
+  const alerteProfil = $('[data-profil-alerte]');
+  let demande = null;
+  function demanderProfil(texte, suite, choix) {
+    demande = { suite, choix };
+    $('#profil-texte').textContent = texte;
+    if (!alerteProfil.open) alerteProfil.showModal();
+  }
+  alerteProfil.addEventListener('click', (e) => {
+    const aller = e.target.closest('[data-profil-aller]');
+    if (aller) {
+      if (demande.choix) store.set(CHOIX, { ...demande.choix, le: Date.now() });
+      versConnexion(demande.suite, aller.dataset.profilAller);
+    } else if (e.target === alerteProfil || e.target.closest('[data-profil-fermer]')) alerteProfil.close();
+  });
+  function reprendreChoix() {
+    const c = store.get(CHOIX, null);
+    if (!c || !COMPTE.connecte) return;
+    try { localStorage.removeItem(CHOIX); } catch (e) { /* stockage indisponible */ }
+    const p = PRODUCTS[c.id];
+    if (!p || Date.now() - c.le > 864e5 || ((p.sizes || []).length && !p.sizes.includes(c.size))) return;
+    cart.add(c.id, c.size || '');
+    if (!film.pending) openCart();
+    toast('Ta pièce est dans ton panier.');
+  }
+  function blocProfil(p) {
+    if (!COMPTE.connecte) {
+      const lien = (mode) => esc('/compte/connexion?' + new URLSearchParams({ mode, achat: '1', suite: urlPiece(p.id) }));
+      return `<div class="prod__profil"><b>Pour acheter, crée ton profil.</b><p>Ta carte du cercle numérotée, tes favoris et tes commandes au même endroit.</p>
+          <div class="prod__profil-act"><a class="btn btn--bord" href="${lien('inscription')}" target="_top">Créer mon profil</a><a class="prod__profil-lien" style="display:inline-flex;align-items:center" href="${lien('connexion')}" target="_top">J’ai déjà un profil</a></div></div>`;
+    }
+    const num = COMPTE.numero ? `<span class="prod__profil-num">Carte n° ${String(COMPTE.numero).padStart(4, '0')}</span>` : '';
+    const messages = COMPTE.cercle === false
+      ? '<p>Reçois les messages du cercle par email : nouvelles pièces et ouvertures.</p><div class="prod__profil-act"><button type="button" class="btn btn--bord" data-cercle>Rejoindre le cercle</button></div>'
+      : `<p>${COMPTE.cercle ? 'Tu reçois les messages du cercle.' : 'Ton profil est prêt pour commander.'}</p>`;
+    return `<div class="prod__profil prod__profil--membre">${num}<b>${COMPTE.prenom ? esc(COMPTE.prenom) + ', ton' : 'Ton'} profil est actif.</b>${messages}</div>`;
+  }
   async function chargerCompte() {
     try {
       const r = await fetch('/api/compte/etat', { credentials: 'same-origin' });
@@ -1667,13 +1740,26 @@ html.film-on, html.film-on body { overflow: hidden; }
     const lien = $('[data-compte]');
     if (lien) lien.setAttribute('aria-label', COMPTE.connecte ? 'Mon compte' : 'Se connecter ou créer un compte');
     const note = $('[data-commander-note]');
-    if (note && !COMPTE.connecte) note.textContent = 'Un compte est nécessaire pour commander. Le paiement en ligne ouvre bientôt.';
+    if (note && !COMPTE.connecte) note.textContent = 'Un profil est nécessaire pour commander. Le paiement en ligne ouvre bientôt.';
   }
   document.addEventListener('click', async (e) => {
+    const rejoindre = e.target.closest('[data-cercle]');
+    if (rejoindre) {
+      rejoindre.disabled = true;
+      const r = await fetch('/api/compte/newsletter', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"actif":true}' }).catch(() => null);
+      if (r && r.ok) {
+        COMPTE.cercle = true;
+        const bloc = rejoindre.closest('.prod__profil');
+        bloc.querySelector('p').textContent = 'Tu reçois les messages du cercle.';
+        rejoindre.parentElement.remove();
+        toast('Bienvenue dans le cercle.');
+      } else { rejoindre.disabled = false; toast('Impossible pour le moment. Réessaie.'); }
+      return;
+    }
     const fav = e.target.closest('[data-fav]');
     if (fav) {
       const id = fav.dataset.fav;
-      if (!COMPTE.connecte) { versConnexion('/akarbi/index.html#/produit/' + id); return; }
+      if (!COMPTE.connecte) { demanderProfil('Crée ton profil pour garder tes pièces favorites et les retrouver sur tous tes appareils.', urlPiece(id)); return; }
       const actif = fav.getAttribute('aria-pressed') !== 'true';
       fav.setAttribute('aria-pressed', actif);
       fav.querySelector('span').textContent = actif ? 'Dans tes favoris' : 'Ajouter aux favoris';
@@ -1684,7 +1770,7 @@ html.film-on, html.film-on body { overflow: hidden; }
     }
     if (e.target.closest('[data-commander]')) {
       if (!cart.items.length) { toast('Ton panier est vide.'); return; }
-      if (!COMPTE.connecte) { versConnexion('/akarbi/index.html#/produits'); return; }
+      if (!COMPTE.connecte) { closeCart(); demanderProfil('Crée ton profil pour commander. Ton panier reste gardé sur cet appareil.', '/akarbi/index.html#/produits'); return; }
       toast('Le paiement en ligne ouvre très bientôt. Ton panier est gardé.');
     }
   });
@@ -1867,6 +1953,7 @@ html.film-on, html.film-on body { overflow: hidden; }
         ${sizes.length ? `<div class="opt"><span class="opt__label" id="lbl-size">Taille</span><div class="sizes" role="radiogroup" aria-labelledby="lbl-size">${sizes.map((s) => `<button type="button" class="size" role="radio" aria-checked="${sizes.length === 1}" data-size="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>` : ''}
         <button type="button" class="btn btn--solid prod__add" data-add="${esc(p.id)}">Ajouter au panier</button>
         <button type="button" class="prod__fav" data-fav="${esc(p.id)}" aria-pressed="${COMPTE.favoris.includes(p.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>${COMPTE.favoris.includes(p.id) ? 'Dans tes favoris' : 'Ajouter aux favoris'}</span></button>
+        ${blocProfil(p)}
         ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
         ${(p.details || []).length || infos.length ? `<div class="acc">
           ${(p.details || []).length ? `<details open><summary>Détails</summary><div class="acc__in"><ul>${p.details.map((d) => `<li>${esc(d)}</li>`).join('')}</ul></div></details>` : ''}
@@ -1879,6 +1966,7 @@ html.film-on, html.film-on body { overflow: hidden; }
     $('[data-other]').closest('section').hidden = !suggestions.length;
   }
   const ACHIRA_SVG = $('#achiraTpl').innerHTML;
+  $('[data-profil-logo]').innerHTML = ACHIRA_SVG;
 
   /* ================= Héritage ================= */
   // Sélections publiées depuis le dashboard (/admin/heritage), triées par famille puis par ordre.
@@ -2087,8 +2175,12 @@ html.film-on, html.film-on body { overflow: hidden; }
     if (add) {
       const sel = $('.size[aria-checked="true"]');
       if ($(".size") && !sel) { toast('Choisis ta taille pour continuer.'); $('.size').focus(); return; }
-      cart.add(add.dataset.add, sel ? sel.dataset.size : "");
       hideToast();
+      if (!COMPTE.connecte) {
+        demanderProfil('Crée ton profil pour acheter cette pièce. On la garde : elle sera dans ton panier à ton retour.', urlPiece(add.dataset.add), { id: add.dataset.add, size: sel ? sel.dataset.size : '' });
+        return;
+      }
+      cart.add(add.dataset.add, sel ? sel.dataset.size : "");
       openCart(add);
     }
   });
@@ -2150,6 +2242,7 @@ html.film-on, html.film-on body { overflow: hidden; }
     if (rm) { cart.items.splice(+rm.dataset.rm, 1); cart.save(); }
   });
   document.addEventListener('keydown', (e) => {
+    if (alerteProfil.open) return; // la fenêtre gère elle-même Échap et Tab
     if (e.key === 'Escape') { closeCart(); closeMenu(true); return; }
     if (e.key !== 'Tab') return;
     // le focus reste dans le panier ou dans le menu tant qu'ils sont ouverts
@@ -3365,6 +3458,7 @@ html.film-on, html.film-on body { overflow: hidden; }
     renderCart();
     route();
     flechesPhotos();
+    reprendreChoix();
     if (film.pending) film.start();
   });
 })();
