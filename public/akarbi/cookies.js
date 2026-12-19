@@ -62,13 +62,23 @@
     '#gate .ck{width:min(330px,calc(100vw - 32px));text-align:left}' +
     '@media (max-width:1279px){#gate .ck{width:min(430px,calc(100vw - 32px))}#gate:has(.ck:not([hidden])) .g-wrap{padding-bottom:300px}}' +
     '.ck__h{display:flex;align-items:center;gap:16px;margin-bottom:12px}' +
-    '.ck__h svg{width:64px;height:auto;flex:none;color:#f00}' +
+    '.ck__h svg{width:64px;height:auto;flex:none;color:#f00;background:#050f0c;box-shadow:0 0 16px 14px #050f0c}' +
     '.ck h2{margin:0;font:italic 400 26px/1.1 "Cormorant Garamond",Georgia,serif}' +
     '.ck p{margin:0;color:rgba(238,229,211,.82)}' +
     '.ck a{text-decoration:underline;text-underline-offset:3px}' +
     '.ck__b{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}' +
     '.ck__b button{min-height:46px;padding:0 10px;border:0;cursor:pointer;border-radius:999px;background:#eee5d3;color:#10231d;font:600 12px/1 "Hanken Grotesk",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}' +
-    '.ck__b button:hover{background:#fff8e8}';
+    '.ck__b button:hover{background:#fff8e8}' +
+    // apparition : le logo seul, puis le fond, le titre, le texte et les boutons
+    '@keyframes ck-logo{from{opacity:0;transform:scale(.82)}}' +
+    '@keyframes ck-fond{from{background-color:transparent;border-color:transparent;box-shadow:0 24px 60px transparent}}' +
+    '@keyframes ck-suite{from{opacity:0;transform:translateY(10px);pointer-events:none}}' +
+    '@media (prefers-reduced-motion:no-preference){' +
+    '.ck{animation:ck-fond .9s ease .8s backwards}' +
+    '.ck__h svg{animation:ck-logo .8s cubic-bezier(.22,1,.36,1) backwards}' +
+    '.ck h2{animation:ck-suite .8s ease 1s backwards}' +
+    '.ck p{animation:ck-suite .8s ease 1.2s backwards}' +
+    '.ck__b{animation:ck-suite .8s ease 1.4s backwards}}';
 
   // Monogramme AKARBI plein
   var LOGO =
