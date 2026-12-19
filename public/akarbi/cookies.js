@@ -1,0 +1,103 @@
+/* Bandeau cookies : Google Tag Manager ne se charge qu'après un clic sur « Accepter ».
+   Le choix est gardé 6 mois sur l'appareil. Tout élément avec data-cookies rouvre le bandeau. */
+(function () {
+  'use strict';
+  var GTM = 'GTM-WXLZRC6K', CLE = 'akarbi-cookies', DUREE = 182 * 864e5;
+  var bandeau = null, retour = null, charge = false;
+
+  function lire() {
+    try {
+      var c = JSON.parse(localStorage.getItem(CLE) || 'null');
+      return c && typeof c.ok === 'boolean' && Date.now() - c.le < DUREE ? c.ok : null;
+    } catch (e) { return null; }
+  }
+
+  function chargerGoogle() {
+    if (charge) return;
+    charge = true;
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtm.js?id=' + GTM;
+    document.head.appendChild(s);
+  }
+
+  // Cookies de mesure déjà posés (_ga, _gid, _gcl…) : supprimés si l'accord est retiré
+  function effacerMesure() {
+    var h = location.hostname.split('.');
+    document.cookie.split(';').forEach(function (c) {
+      var nom = c.split('=')[0].trim();
+      if (!/^_(ga|gid|gat|gcl|fbp|fbc)/.test(nom)) return;
+      var fin = nom + '=; Path=/; Max-Age=0';
+      document.cookie = fin;
+      for (var i = 0; i < h.length - 1; i++) document.cookie = fin + '; Domain=.' + h.slice(i).join('.');
+    });
+  }
+
+  function choisir(ok) {
+    try { localStorage.setItem(CLE, JSON.stringify({ ok: ok, le: Date.now() })); } catch (e) {}
+    fermer();
+    if (ok) return chargerGoogle();
+    effacerMesure();
+    if (charge) location.reload(); // un script déjà chargé ne s'arrête qu'au rechargement
+  }
+
+  function fermer() {
+    if (bandeau) bandeau.hidden = true;
+    if (retour) retour.focus();
+    retour = null;
+  }
+
+  var CSS =
+    '.ck{position:fixed;z-index:118;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(430px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;' +
+    'padding:22px;border-radius:16px;background:#050f0c;color:#eee5d3;border:1px solid rgba(238,229,211,.16);box-shadow:0 24px 60px rgba(0,0,0,.5);font:400 14px/1.55 "Hanken Grotesk",system-ui,sans-serif}' +
+    '.film-on .ck{display:none}' +
+    '.ck__h{display:flex;align-items:center;gap:16px;margin-bottom:12px}' +
+    '.ck__h svg{width:64px;height:auto;flex:none;color:#f00}' +
+    '.ck h2{margin:0;font:italic 400 26px/1.1 "Cormorant Garamond",Georgia,serif}' +
+    '.ck p{margin:0;color:rgba(238,229,211,.82)}' +
+    '.ck a{text-decoration:underline;text-underline-offset:3px}' +
+    '.ck__b{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}' +
+    '.ck__b button{min-height:46px;border-radius:999px;background:#eee5d3;color:#10231d;font:600 12px/1 "Hanken Grotesk",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}' +
+    '.ck__b button:hover{background:#fff8e8}';
+
+  // Monogramme AKARBI plein
+  var LOGO =
+    '<svg aria-hidden="true" focusable="false" viewBox="140 388 974 480" fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="6" stroke-linejoin="round">' +
+    '<path d="M155 428H418L331 486 422 576 651 398V757L922 486 836 428H1102L901 621 1106 802H843L902 742 833 674 627 858 420 674 351 742 409 802H147L352 621ZM476 627 599 758 589 517Z"/></svg>';
+
+  function ouvrir() {
+    if (!bandeau) {
+      var style = document.createElement('style');
+      style.textContent = CSS;
+      document.head.appendChild(style);
+      bandeau = document.createElement('section');
+      bandeau.className = 'ck';
+      bandeau.setAttribute('aria-labelledby', 'ck-titre');
+      bandeau.innerHTML =
+        '<div class="ck__h">' + LOGO + '<h2 id="ck-titre">Les cookies</h2></div>' +
+        '<p>Avec ton accord, nous mesurons les visites du site grâce aux outils de Google. Sans lui, seul le nécessaire est utilisé : ton compte, ton panier, ton accès. ' +
+        '<a href="/akarbi-gate/confidentialite.html#cookies" target="_blank" rel="noopener">En savoir plus</a></p>' +
+        '<div class="ck__b"><button type="button" data-ck="non">Refuser</button><button type="button" data-ck="oui">Accepter</button></div>';
+      bandeau.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-ck]');
+        if (b) choisir(b.getAttribute('data-ck') === 'oui');
+      });
+      document.body.appendChild(bandeau);
+    }
+    bandeau.hidden = false;
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cookies]');
+    if (!b) return;
+    ouvrir();
+    retour = b;
+    bandeau.querySelector('button').focus();
+  });
+
+  var choix = lire();
+  if (choix) chargerGoogle();
+  else if (choix === null) ouvrir();
+})();
