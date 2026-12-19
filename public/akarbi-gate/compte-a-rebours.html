@@ -72,8 +72,7 @@ html.gate-on, html.gate-on body { overflow: hidden !important; }
 #gate .g-btn { height: 54px; padding: 0 24px; border: 0; background: var(--g-bord); color: var(--g-iv); font: 600 12px/1 var(--g-sans); letter-spacing: .18em; text-transform: uppercase; cursor: pointer; white-space: nowrap; transition: background-color .18s; }
 #gate .g-btn:hover { background: var(--g-bord-vif); }
 #gate .g-btn[disabled] { opacity: .6; cursor: progress; }
-#gate .g-consent { display: grid; grid-template-columns: 20px 1fr; gap: 12px; align-items: start; text-align: left; font-size: 12.5px; line-height: 1.55; color: var(--g-iv2); cursor: pointer; max-width: 540px; }
-#gate .g-consent input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--g-bord-vif); cursor: pointer; }
+#gate .g-consent { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--g-iv2); max-width: 540px; text-wrap: balance; }
 #gate .g-consent a { color: var(--g-iv); text-underline-offset: 3px; }
 #gate .g-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 #gate .g-msg { margin: 0; min-height: 1.5em; font-size: 13.5px; color: var(--g-iv); }
@@ -143,7 +142,7 @@ html.gate-on, html.gate-on body { overflow: hidden !important; }
           <button class="g-btn" id="g-go" type="submit">Rejoindre le cercle</button>
         </div>
         <input class="g-hp" id="g-site" name="site" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <label class="g-consent" for="g-ok"><input id="g-ok" name="ok" type="checkbox"><span>J’accepte de recevoir les emails d’AKARBI : l’annonce de l’ouverture et les nouvelles de la maison. Désinscription en un clic. <a href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a></span></label>
+        <p class="g-consent">En cliquant sur « Rejoindre le cercle », tu acceptes de recevoir les emails d’AKARBI : l’annonce de l’ouverture et les nouvelles de la maison. Désinscription en un clic. <a href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a></p>
         <p class="g-msg" id="g-msg" role="status" aria-live="polite"></p>
       </form>
 
@@ -290,7 +289,14 @@ html.gate-on, html.gate-on body { overflow: hidden !important; }
   });
 
   // 5. inscription au cercle (Supabase, via /api/inscription)
-  const form = $('[data-g-form]'), msg = $('#g-msg'), btn = $('#g-go'), email = $('#g-email'), ok = $('#g-ok');
+  const form = $('[data-g-form]'), msg = $('#g-msg'), btn = $('#g-go'), email = $('#g-email');
+  // Premier contact avec le champ : on pose la question des cookies, puis on revient écrire.
+  // blur() ferme le clavier du téléphone, qui cacherait le bandeau.
+  email.addEventListener('focus', () => {
+    if (!window.akarbiCookies || window.akarbiCookiesChoisi()) return;
+    email.blur();
+    window.akarbiCookies(email);
+  });
   const valid = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
   const utm = (() => { const o = {}; try { const q = new URLSearchParams(location.search); ['utm_source', 'utm_medium', 'utm_campaign'].forEach((k) => { const v = q.get(k); if (v) o[k] = v.slice(0, 80); }); } catch (e) {} return o; })();
   async function inscrire(addr) {
@@ -311,9 +317,10 @@ html.gate-on, html.gate-on body { overflow: hidden !important; }
     e.preventDefault();
     const v = email.value.trim();
     if (!valid(v)) { msg.textContent = 'Cette adresse ne semble pas valide. Vérifie-la puis réessaie.'; email.focus(); return; }
-    if (!ok.checked) { msg.textContent = 'Coche la case pour être prévenu à l’ouverture.'; ok.focus(); return; }
     if ($('#g-site').value) { merci(); return; }
-    msg.textContent = ''; btn.disabled = true; btn.textContent = 'Envoi…';
+    btn.disabled = true;
+    if (window.akarbiCookies) { msg.textContent = 'Fais ton choix pour les cookies, et ton email part.'; await window.akarbiCookies(); }
+    msg.textContent = ''; btn.textContent = 'Envoi…';
     try { await inscrire(v); merci(); }
     catch (err) { msg.textContent = err.code === 'config' ? 'Les inscriptions ne sont pas encore branchées : il manque la configuration Supabase.' : 'L’inscription n’est pas partie. Vérifie ta connexion et réessaie.'; }
     finally { btn.disabled = false; btn.textContent = 'Rejoindre le cercle'; }

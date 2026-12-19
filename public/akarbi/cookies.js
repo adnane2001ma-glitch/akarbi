@@ -1,16 +1,17 @@
 /* Bandeau cookies : Google Tag Manager ne se charge qu'après un clic sur « Accepter ».
-   Utilisé par le compte à rebours et par la boutique, qui partagent le même choix.
+   Utilisé par le compte à rebours et par la boutique, qui partagent le même choix :
+   sur le compte à rebours, la question est posée dès qu'on touche le champ email ; dans la boutique, à l'arrivée.
    Le choix est gardé 6 mois sur l'appareil. Tout élément avec data-cookies rouvre le bandeau. */
 (function () {
   'use strict';
   var GTM = 'GTM-WXLZRC6K', CLE = 'akarbi-cookies', DUREE = 182 * 864e5;
-  var bandeau = null, retour = null, charge = false;
+  var bandeau = null, retour = null, charge = false, enAttente = [], memoire = null;
 
   function lire() {
     try {
       var c = JSON.parse(localStorage.getItem(CLE) || 'null');
-      return c && typeof c.ok === 'boolean' && Date.now() - c.le < DUREE ? c.ok : null;
-    } catch (e) { return null; }
+      return c && typeof c.ok === 'boolean' && Date.now() - c.le < DUREE ? c.ok : memoire;
+    } catch (e) { return memoire; } // stockage bloqué : choix gardé le temps de la page
   }
 
   function chargerGoogle() {
@@ -37,8 +38,10 @@
   }
 
   function choisir(ok) {
+    memoire = ok;
     try { localStorage.setItem(CLE, JSON.stringify({ ok: ok, le: Date.now() })); } catch (e) {}
     fermer();
+    enAttente.splice(0).forEach(function (suite) { suite(); });
     if (ok) return chargerGoogle();
     effacerMesure();
     if (charge) location.reload(); // un script déjà chargé ne s'arrête qu'au rechargement
@@ -104,5 +107,20 @@
 
   var choix = lire();
   if (choix) chargerGoogle();
-  else if (choix === null) ouvrir();
+  else if (choix === null) {
+    if (!document.getElementById('gate')) ouvrir();
+  }
+
+  // Compte à rebours : attend que la personne ait choisi (accepter ou refuser).
+  // champ : élément qui reprend le focus après le choix
+  window.akarbiCookiesChoisi = function () { return lire() !== null; };
+  window.akarbiCookies = function (champ) {
+    if (lire() !== null) return Promise.resolve();
+    return new Promise(function (suite) {
+      enAttente.push(suite);
+      ouvrir();
+      retour = champ || null;
+      bandeau.querySelector('button').focus();
+    });
+  };
 })();
