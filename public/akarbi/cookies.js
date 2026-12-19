@@ -1,4 +1,5 @@
 /* Bandeau cookies : Google Tag Manager ne se charge qu'après un clic sur « Accepter ».
+   Utilisé par le compte à rebours et par la boutique, qui partagent le même choix.
    Le choix est gardé 6 mois sur l'appareil. Tout élément avec data-cookies rouvre le bandeau. */
 (function () {
   'use strict';
@@ -52,14 +53,18 @@
   var CSS =
     '.ck{position:fixed;z-index:118;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(430px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;' +
     'padding:22px;border-radius:16px;background:#050f0c;color:#eee5d3;border:1px solid rgba(238,229,211,.16);box-shadow:0 24px 60px rgba(0,0,0,.5);font:400 14px/1.55 "Hanken Grotesk",system-ui,sans-serif}' +
+    '.ck,.ck *{box-sizing:border-box}' +
     '.film-on .ck{display:none}' +
+    // compte à rebours : le bandeau reste à côté du formulaire, ou la page défile assez pour l'atteindre
+    '#gate .ck{width:min(330px,calc(100vw - 32px));text-align:left}' +
+    '@media (max-width:1279px){#gate .ck{width:min(430px,calc(100vw - 32px))}#gate:has(.ck:not([hidden])) .g-wrap{padding-bottom:300px}}' +
     '.ck__h{display:flex;align-items:center;gap:16px;margin-bottom:12px}' +
     '.ck__h svg{width:64px;height:auto;flex:none;color:#f00}' +
     '.ck h2{margin:0;font:italic 400 26px/1.1 "Cormorant Garamond",Georgia,serif}' +
     '.ck p{margin:0;color:rgba(238,229,211,.82)}' +
     '.ck a{text-decoration:underline;text-underline-offset:3px}' +
     '.ck__b{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}' +
-    '.ck__b button{min-height:46px;border-radius:999px;background:#eee5d3;color:#10231d;font:600 12px/1 "Hanken Grotesk",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}' +
+    '.ck__b button{min-height:46px;padding:0 10px;border:0;cursor:pointer;border-radius:999px;background:#eee5d3;color:#10231d;font:600 12px/1 "Hanken Grotesk",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}' +
     '.ck__b button:hover{background:#fff8e8}';
 
   // Monogramme AKARBI plein
@@ -84,7 +89,7 @@
         var b = e.target.closest('[data-ck]');
         if (b) choisir(b.getAttribute('data-ck') === 'oui');
       });
-      document.body.appendChild(bandeau);
+      (document.getElementById('gate') || document.body).appendChild(bandeau);
     }
     bandeau.hidden = false;
   }
