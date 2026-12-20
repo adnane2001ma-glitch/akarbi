@@ -816,6 +816,9 @@ html.rm .fin__paper { position: relative; min-height: 100vh; min-height: 100svh;
 .sh-hero { min-height: 100vh; min-height: 100svh; display: grid; align-items: end; overflow: hidden; background: var(--p950); clip-path: inset(0); }
 /* la photo reste fixe à l'écran, la page glisse par-dessus (comme Univers) */
 .sh-hero > img { position: fixed; height: 100vh; height: 100lvh; object-position: 50% 40%; }
+/* le logo en cuir : entier à droite, son fond noir se fond dans la page. Une autre photo choisie dans le dashboard garde le plein écran. */
+.sh-hero:has(> img[src$="logo-cuir.webp"]) { background: #070807; }
+.sh-hero > img[src$="logo-cuir.webp"] { left: auto; width: min(100vh, 66vw); object-position: 50% 50%; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%); mask-image: linear-gradient(90deg, transparent 0, #000 22%); }
 .sh-logo { display: grid; gap: 18px; justify-items: start; color: var(--ivory); filter: drop-shadow(0 4px 40px rgba(0, 0, 0, .45)); }
 .sh-logo svg { width: clamp(220px, 28vw, 400px); height: auto; }
 .sh-hero::after { content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -913,6 +916,9 @@ html.film-on, html.film-on body { overflow: hidden; }
   .sh-hero > img { top: 70px; bottom: auto; left: -12%; width: 124%; max-width: none; height: 46vh; height: 46svh; object-position: 50% 50%;
     -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 72%, transparent 100%); }
 }
+@media (max-aspect-ratio: 1/1) {
+  .sh-hero > img[src$="logo-cuir.webp"] { left: 0; width: 100%; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 72%, transparent 100%); }
+}
 @media (max-width: 560px) {
   .sh-promise li { padding: 22px var(--gut); }
   .sh-cat__txt { left: 14px; right: 14px; bottom: 14px; }
@@ -987,7 +993,7 @@ html.film-on, html.film-on body { overflow: hidden; }
 
   <!-- 1. Haut de page -->
   <section class="sh-hero" data-tone="dark">
-    <img class="fill" src="img/d-flottante.webp" data-b-src="hero.image" alt="La Veste Signature AKARBI en cuir vert pétrole grain croco, empiècements bordeaux aux épaules" width="1600" height="900" fetchpriority="high">
+    <img class="fill" src="img/logo-cuir.webp" data-b-src="hero.image" alt="Le monogramme AKARBI en morceaux de cuir rouge cousus" width="1254" height="1254" fetchpriority="high">
     <div class="sh-hero__in">
       <div class="sh-hero__txt">
         <p class="eyebrow" data-reveal data-b="hero.surtitre">Chapter 01 — Première trace</p>
@@ -3176,6 +3182,19 @@ html.film-on, html.film-on body { overflow: hidden; }
   /* ================= Routeur ================= */
   // false : accueil boutique. true : l'accueil vidéo d'origine (page « cinema », conservée telle quelle) redevient l'accueil.
   const ACCUEIL_VIDEO = false;
+  // Compteur de visites du dashboard (/admin/visites) : sans cookie, rien n'est gardé sur l'appareil.
+  // origine : seulement à l'arrivée sur le site, pas en passant d'une page à l'autre.
+  let vue = '', origine = null;
+  try {
+    const ref = document.referrer ? new URL(document.referrer).hostname : '';
+    if (ref !== location.hostname) origine = new URLSearchParams(location.search).get('utm_source') || ref || 'direct';
+  } catch (e) {}
+  function compter(page) {
+    if (page === vue) return;
+    vue = page;
+    fetch('/api/visite', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ page, origine }) }).catch(() => {});
+    origine = null;
+  }
   let ctx = null;
   function route() {
     const h = location.hash || '#/';
@@ -3193,6 +3212,7 @@ html.film-on, html.film-on body { overflow: hidden; }
     if (name === 'produit' && !PRODUCTS[parts[1]]) { location.replace('#/produits'); return; }
     $$('.nav__links a').forEach((a) => { if (a.dataset.route === name || (name === 'produit' && a.dataset.route === 'produits') || (name === 'selection' && a.dataset.route === 'heritage')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (name === 'produit') renderProduct(parts[1]);
+    compter({ home: 'accueil', cinema: 'accueil', produit: 'piece/' + parts[1], selection: 'selection/' + parts[1] }[name] || name);
     viewer.close();
     if (name === 'heritage') renderHeritage();
     if (name === 'selection') renderSelection(sel.id);

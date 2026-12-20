@@ -1,0 +1,41 @@
+/* Page Visites du dashboard. --serie : or de la marque, validé sur le fond des cartes */
+.v-corps > *, .v-tuiles > *, .v-corps .a-grille2 > * { min-width: 0; }
+.v-corps { --serie: #b98a3c; display: grid; gap: 18px; transition: opacity .2s; }
+.v-corps[data-charge] { opacity: .5; }
+.v-tuiles { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 12px; }
+.v-tuile { display: grid; gap: 8px; align-content: start; }
+.v-tuile span { color: var(--iv2); font-size: 13px; }
+.v-tuile b { font: 600 30px/1 'Hanken Grotesk', system-ui, sans-serif; }
+.v-tuile--grand b { font-size: 48px; }
+.v-tuile small { color: var(--iv2); font-size: 13px; }
+@media (max-width: 860px) { .v-tuiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .v-tuile--grand { grid-column: 1 / -1; } }
+@media (max-width: 480px) { .v-tuile { padding: 14px 12px; } .v-tuile:not(.v-tuile--grand) b { font-size: 24px; } }
+
+.v-courbe { position: relative; height: 280px; touch-action: pan-y; cursor: crosshair; border-radius: 8px; }
+.v-courbe svg { position: absolute; inset: 0; display: block; overflow: visible; }  /* la courbe suit la carte, elle ne l'élargit jamais */
+.v-courbe text { fill: rgba(238,229,211,.62); font: 400 12px/1 'Hanken Grotesk', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.v-courbe .v-pic { fill: var(--ivoire); font-weight: 600; font-size: 13px; }
+.v-courbe .v-encours { font-size: 11px; font-style: italic; }
+.v-grille { stroke: rgba(238,229,211,.1); }
+.v-mire { stroke: rgba(238,229,211,.45); }
+.v-point { fill: var(--serie); stroke: var(--p900); stroke-width: 2; }
+.v-bulle { position: absolute; z-index: 1; top: -14px; width: 186px; display: grid; gap: 3px; padding: 10px 12px; border-radius: 10px; background: var(--nuit); border: 1px solid rgba(238,229,211,.24); pointer-events: none; font-size: 12px; color: var(--iv2); }
+.v-bulle b { color: var(--ivoire); font-size: 16px; font-weight: 600; }
+
+.v-table { margin-top: 14px; }
+.admin details > summary { cursor: pointer; color: var(--iv2); font-size: 13px; min-height: 32px; }
+.v-table table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.v-table th, .v-table td { padding: 8px 6px; text-align: right; border-top: 1px solid var(--ligne); font-weight: 400; }
+.v-table th:first-child { text-align: left; }
+.v-table thead th { color: var(--iv2); font-size: 12px; border-top: 0; }
+
+.v-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.v-liste li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; font-size: 14px; }
+.v-liste li > span { overflow-wrap: anywhere; }
+.v-liste b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.v-liste i { grid-column: 1 / -1; height: 6px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--serie); }
+.v-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.v-etapes { margin: 0; padding-left: 20px; display: grid; gap: 14px; }
+.v-etapes .a-btn { margin-left: 6px; }
+.v-code { overflow: auto; max-height: 320px; padding: 14px; border-radius: 10px; background: var(--nuit); border: 1px solid var(--ligne); font-size: 12px; line-height: 1.5; }

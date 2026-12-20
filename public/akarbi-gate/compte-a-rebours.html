@@ -298,7 +298,15 @@ html.gate-on, html.gate-on body { overflow: hidden !important; }
     window.akarbiCookies(email);
   });
   const valid = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
-  const utm = (() => { const o = {}; try { const q = new URLSearchParams(location.search); ['utm_source', 'utm_medium', 'utm_campaign'].forEach((k) => { const v = q.get(k); if (v) o[k] = v.slice(0, 80); }); } catch (e) {} return o; })();
+  // la page est affichée dans un cadre : l'adresse et la provenance sont celles de la page principale
+  const haut = (() => { try { void window.top.location.search; return window.top; } catch (e) { return window; } })();
+  // Compteur de visites du dashboard (/admin/visites) : sans cookie, rien n'est gardé sur l'appareil
+  try {
+    const ref = haut.document.referrer ? new URL(haut.document.referrer).hostname : '';
+    const origine = ref === location.hostname ? null : new URLSearchParams(haut.location.search).get('utm_source') || ref || 'direct';
+    fetch('/api/visite', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ page: 'compte-a-rebours', origine }) }).catch(() => {});
+  } catch (e) {}
+  const utm = (() => { const o = {}; try { const q = new URLSearchParams(haut.location.search); ['utm_source', 'utm_medium', 'utm_campaign'].forEach((k) => { const v = q.get(k); if (v) o[k] = v.slice(0, 80); }); } catch (e) {} return o; })();
   async function inscrire(addr) {
     const r = await fetch('/api/inscription', {
       method: 'POST', headers: { 'content-type': 'application/json' },
