@@ -1,6 +1,7 @@
 /* Bandeau cookies : Google Tag Manager ne se charge qu'après un clic sur « Accepter ».
    Utilisé par le compte à rebours, la boutique et la création de profil, qui partagent le même choix :
    sur le compte à rebours et le profil, la question est posée dès qu'on touche un champ ; dans la boutique, à l'arrivée.
+   Quelqu'un de connecté à son profil ne voit jamais le bandeau ; sans accord donné sur l'appareil, Google reste coupé.
    Google n'est jamais chargé sur les pages /compte, où l'on tape un mot de passe.
    Le choix est gardé 6 mois sur l'appareil. Tout élément avec data-cookies rouvre le bandeau. */
 (function () {
@@ -15,6 +16,10 @@
       return c && typeof c.ok === 'boolean' && Date.now() - c.le < DUREE ? c.ok : memoire;
     } catch (e) { return memoire; } // stockage bloqué : choix gardé le temps de la page
   }
+
+  // Session du profil (cookie Supabase lisible par le site)
+  function membre() { return /(^|; )sb-[^=;]+-auth-token(\.\d+)?=[^;]/.test(document.cookie); }
+  function regle() { return lire() !== null || membre(); }
 
   function chargerGoogle() {
     if (charge || profil) return;
@@ -119,15 +124,15 @@
 
   var choix = lire();
   if (choix) chargerGoogle();
-  else if (choix === null) {
+  else if (!regle()) {
     if (!document.getElementById('gate') && !profil) ouvrir();
   }
 
   // Compte à rebours et profil : attend que la personne ait choisi (accepter ou refuser).
   // champ : élément qui reprend le focus après le choix
-  window.akarbiCookiesChoisi = function () { return lire() !== null; };
+  window.akarbiCookiesChoisi = regle;
   window.akarbiCookies = function (champ) {
-    if (lire() !== null) return Promise.resolve();
+    if (regle()) return Promise.resolve();
     return new Promise(function (suite) {
       enAttente.push(suite);
       ouvrir();
