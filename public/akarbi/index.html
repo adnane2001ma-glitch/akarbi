@@ -836,6 +836,22 @@ html.film-on, html.film-on body { overflow: hidden; }
 .film.is-out { opacity: 0; pointer-events: none; }
 .film__stage { position: absolute; inset: 0; background: #030605 url('img/poster-tannerie.webp') center / cover no-repeat; }
 .film__stage video { opacity: 0; transition: opacity .6s var(--ease); }
+.film.is-saut .film__stage video { transition-duration: .18s; }
+/* façon stories : toucher à gauche revient, à droite avance, rester appuyé met en pause */
+.film__nav { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; padding: 0 var(--gut); touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.film__nav--avant { left: 0; width: 35%; }
+.film__nav--apres { right: 0; width: 65%; justify-content: flex-end; }
+.film__nav span { display: none; place-items: center; width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--iv30); background: rgba(3, 6, 5, .22); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: .65; transition: opacity .25s, background .25s, border-color .25s; }
+.film__nav svg { width: 22px; height: 22px; }
+.film__nav:hover span, .film__nav:focus-visible span { opacity: 1; background: rgba(3, 6, 5, .5); border-color: var(--ivory); }
+.film__nav:focus-visible { outline: none; }
+.film__nav:focus-visible span { display: grid; outline: 2px solid var(--ivory); outline-offset: 3px; }
+.film__nav[disabled] { pointer-events: none; }
+.film__nav[disabled] span { opacity: 0; }
+/* ordinateur : boutons transparents visibles */
+@media (hover: hover) and (pointer: fine) { .film__nav span { display: grid; } }
+.film.is-attente .film__bars li { animation: filmattente 1s ease-in-out infinite alternate; }
+@keyframes filmattente { to { opacity: .35; } }
 .film__stage video.on { opacity: 1; }
 .film__shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(3, 6, 5, .6) 0%, rgba(3, 6, 5, 0) 18%, rgba(3, 6, 5, 0) 72%, rgba(3, 6, 5, .75) 100%); }
 .film__bars { position: absolute; top: calc(22px + env(safe-area-inset-top, 0px)); left: var(--gut); right: var(--gut); display: flex; gap: 6px; }
@@ -911,6 +927,8 @@ html.film-on, html.film-on body { overflow: hidden; }
   <div class="film__shade"></div>
   <ol class="film__bars" data-film-bars aria-hidden="true"></ol>
   <p class="film__cap" data-film-cap></p>
+  <button type="button" class="film__nav film__nav--avant" data-film-avant aria-label="Vidéo précédente"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></span></button>
+  <button type="button" class="film__nav film__nav--apres" data-film-apres aria-label="Vidéo suivante"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></button>
   <button type="button" class="btn btn--solid film__play" data-film-play hidden>Lancer le film</button>
   <button type="button" class="film__skip" data-film-skip>Passer <span aria-hidden="true">→</span></button>
 </div>
@@ -3317,8 +3335,8 @@ html.film-on, html.film-on body { overflow: hidden; }
     let actif = true;
     const stage = $('[data-film-stage]', el), bars = $('[data-film-bars]', el), cap = $('[data-film-cap]', el);
     const btnPlay = $('[data-film-play]', el), btnSkip = $('[data-film-skip]', el);
-    const ext = document.createElement('video').canPlayType('video/webm; codecs="vp9"') ? 'webm' : 'mp4';
-    let vids = [], i = -1, raf = 0, open = false, lastFocus = null;
+    const btnAvant = $('[data-film-avant]', el), btnApres = $('[data-film-apres]', el);
+    let vids = [], i = -1, raf = 0, open = false, lastFocus = null, enPause = false, attenteDepuis = 0;
     // mêmes vidéos que l'accueil vidéo, y compris celles remplacées depuis le dashboard
     const ref = (name) => $(`.page[data-page="cinema"] video[data-vid="${name}"]`);
     function build() {
@@ -3329,7 +3347,8 @@ html.film-on, html.film-on body { overflow: hidden; }
         v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
         v.preload = k === 0 ? 'auto' : 'none';
         if (r && r.poster) v.poster = r.poster;
-        v.src = (r && r.dataset.src) || `vid/${c.vid}.${ext}`;
+        v.src = (r && r.dataset.src) || `vid/${c.vid}.mp4`; // lu partout, et plus léger que le webm
+        v.addEventListener('progress', () => { if (i === k) preparer(k); });
         v.addEventListener('ended', () => { if (i === k) go(k + 1); });
         v.addEventListener('error', () => { if (i === k) go(k + 1); });
         stage.appendChild(v);
@@ -3337,23 +3356,51 @@ html.film-on, html.film-on body { overflow: hidden; }
         return v;
       });
     }
-    function go(k) {
+    // la vidéo suivante se charge dès que celle-ci a assez d'avance, pour ne pas la ralentir
+    function preparer(k) {
+      const v = vids[k], next = vids[k + 1];
+      if (!v || !next || next.preload === 'auto' || !v.duration) return;
+      let fin = 0;
+      for (let n = 0; n < v.buffered.length; n++) if (v.buffered.start(n) <= v.currentTime + .1) fin = Math.max(fin, v.buffered.end(n));
+      if (fin - v.currentTime > 4 || fin > v.duration - .3) { next.preload = 'auto'; next.load(); }
+    }
+    // saut : demandé par la personne (toucher, bouton ou flèche du clavier)
+    function go(k, saut) {
       if (k >= vids.length) { close(); return; }
+      if (k < 0) k = 0;
+      el.classList.toggle('is-saut', !!saut);
+      btnAvant.disabled = k === 0;
+      enPause = false; attenteDepuis = 0;
       const prev = vids[i];
       i = k;
       const v = vids[k];
       v.classList.add('on');
-      if (prev) { prev.classList.remove('on'); setTimeout(() => prev.pause(), 650); }
+      if (prev && prev !== v) { prev.classList.remove('on'); setTimeout(() => { if (vids[i] !== prev) prev.pause(); }, saut ? 200 : 650); }
+      if (v.currentTime > 0) v.currentTime = 0;
       $$('i', bars).forEach((b, n) => { b.style.transform = `scaleX(${n < k ? 1 : 0})`; });
       cap.textContent = CLIPS[k].cap;
       cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in');
+      v.preload = 'auto';
+      lire(v);
+      preparer(k);
+    }
+    function lire(v) {
       const p = v.play();
-      if (p) p.then(() => { btnPlay.hidden = true; }).catch(() => { btnPlay.hidden = false; });
-      const next = vids[k + 1];
-      if (next) { next.preload = 'auto'; next.load(); }
+      // un refus ne compte que si le navigateur bloque la lecture, pas si on est déjà passé à une autre vidéo
+      if (p) p.then(() => { btnPlay.hidden = true; }).catch((e) => { if (vids[i] === v && e && e.name === 'NotAllowedError') btnPlay.hidden = false; });
+    }
+    function pause(oui) {
+      const v = vids[i];
+      if (!open || !v || enPause === oui) return;
+      enPause = oui;
+      if (oui) v.pause(); else lire(v);
     }
     function tick() {
       const v = vids[i], b = $$('i', bars)[i];
+      // les traits clignotent si la vidéo se fait attendre
+      const bloque = !!v && !enPause && !v.ended && v.readyState < 3;
+      attenteDepuis = bloque ? attenteDepuis || performance.now() : 0;
+      el.classList.toggle('is-attente', bloque && performance.now() - attenteDepuis > 350);
       if (v && b && v.duration) b.style.transform = `scaleX(${Math.min(1, v.currentTime / v.duration).toFixed(4)})`;
       raf = requestAnimationFrame(tick);
     }
@@ -3390,8 +3437,23 @@ html.film-on, html.film-on body { overflow: hidden; }
       btnSkip.focus({ preventScroll: true });
     }
     btnSkip.addEventListener('click', close);
+    [[btnAvant, -1], [btnApres, 1]].forEach(([b, sens]) => {
+      let appui = 0, long = false;
+      const lacher = () => { clearTimeout(appui); if (long) pause(false); };
+      b.addEventListener('pointerdown', () => { long = false; clearTimeout(appui); appui = setTimeout(() => { long = true; pause(true); }, 280); });
+      b.addEventListener('pointerup', lacher);
+      b.addEventListener('pointercancel', lacher);
+      b.addEventListener('pointerleave', lacher);
+      b.addEventListener('contextmenu', (e) => e.preventDefault());
+      b.addEventListener('click', () => { if (long) { long = false; return; } if (open) go(i + sens, true); });
+    });
     btnPlay.addEventListener('click', () => { const v = vids[i]; if (v) v.play().then(() => { btnPlay.hidden = true; }).catch(() => {}); });
-    document.addEventListener('keydown', (e) => { if (open && e.key === 'Escape') close(); });
+    document.addEventListener('keydown', (e) => {
+      if (!open) return;
+      if (e.key === 'Escape') close();
+      else if (e.key === 'ArrowRight') go(i + 1, true);
+      else if (e.key === 'ArrowLeft') go(i - 1, true);
+    });
     document.addEventListener('click', (e) => { if (e.target.closest('[data-film-open]')) start(); });
     return { start, configurer, get pending() { return !el.hidden && !open; } };
   })();
