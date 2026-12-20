@@ -31,7 +31,7 @@ function Connexion() {
   const achat = params.get('achat') === '1'
   const deconnecte = params.get('deconnecte') === '1'
   const [aConfirmer, setAConfirmer] = useState('')
-  const [f, setF] = useState({ email: '', motDePasse: '', prenom: '', nom: '', telephone: '', date_naissance: '', ville: '', pays: 'Maroc', newsletter: false, accepte: false })
+  const [f, setF] = useState({ email: '', motDePasse: '', prenom: '', nom: '', telephone: '', date_naissance: '', ville: '', pays: 'Maroc', newsletter: false })
   const maj = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setF((x) => ({ ...x, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }))
 
@@ -167,12 +167,13 @@ function Connexion() {
               <small>Pour une attention le jour de ton anniversaire.</small>
             </label>
             <label className="a-case"><input type="checkbox" checked={f.newsletter} onChange={maj('newsletter')} /> <span>Rejoindre le cercle : recevoir les messages d’AKARBI par email (facultatif)</span></label>
-            <label className="a-case"><input type="checkbox" required checked={f.accepte} onChange={maj('accepte')} /> <span>J’accepte la <a href="/akarbi-gate/confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a></span></label>
           </>
         )}
 
         {erreur && <p className="a-msg a-msg--erreur" role="alert">{erreur}</p>}
         <button className="a-btn a-btn--plein c-plein" disabled={envoi}>{envoi ? 'Un instant…' : mode === 'connexion' ? 'Se connecter' : 'Créer mon compte'}</button>
+        {/* pas de case à cocher : le bandeau cookies pose la question avant d'écrire, comme sur le compte à rebours */}
+        {mode === 'inscription' && <p className="a-aide" style={{ textAlign: 'center' }}>En créant ton compte, tu acceptes la <a href="/akarbi-gate/confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>.</p>}
       </form>
     </main>
   )
