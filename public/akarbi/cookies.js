@@ -19,7 +19,9 @@
 
   // Session du profil (cookie Supabase lisible par le site)
   function membre() { return /(^|; )sb-[^=;]+-auth-token(\.\d+)?=[^;]/.test(document.cookie); }
-  function regle() { return lire() !== null || membre(); }
+  // Sur la page de connexion / création, on n'est pas connecté (sinon elle renvoie au compte) :
+  // un reste de cookie de session ne doit pas cacher le bandeau, seul un vrai choix compte.
+  function regle() { return lire() !== null || (membre() && !/^\/compte\/connexion/.test(location.pathname)); }
 
   function chargerGoogle() {
     if (charge || profil) return;
