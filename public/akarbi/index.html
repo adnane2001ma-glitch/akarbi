@@ -507,9 +507,14 @@ section { position: relative; }
 .cart__empty { padding: 40px 0; color: var(--ink2); }
 
 /* ---------- Mobile menu ---------- */
-.mmenu { position: fixed; inset: 0; z-index: 110; background: var(--b950); display: grid; align-content: center; justify-items: center; gap: 26px; opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
-.mmenu.open { opacity: 1; pointer-events: auto; visibility: visible; transition: opacity .4s; }
-.mmenu a { font: 400 44px/1 var(--brand); letter-spacing: .06em; }
+/* menu du téléphone : petit panneau sous la barre, la page reste visible derrière */
+.mmenu { position: fixed; inset: 0; z-index: 110; background: rgba(3, 6, 5, .35); opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+.mmenu.open { opacity: 1; pointer-events: auto; visibility: visible; transition: opacity .3s; }
+.mmenu__box { position: absolute; top: var(--menu-haut, 70px); right: 12px; width: min(236px, calc(100vw - 24px)); max-height: calc(100dvh - var(--menu-haut, 70px) - 12px); overflow: auto; padding: 8px; border-radius: 18px; background: var(--b950); border: 1px solid rgba(238, 229, 211, .16); box-shadow: 0 18px 50px rgba(0, 0, 0, .4); transform: translateY(-8px); transition: transform .35s var(--ease); }
+.mmenu.open .mmenu__box { transform: none; }
+.mmenu a { display: flex; align-items: center; min-height: 46px; padding: 0 14px; border-radius: 11px; color: var(--ivory); font: 400 22px/1 var(--brand); letter-spacing: .06em; }
+.mmenu a:active, .mmenu a:hover { background: rgba(238, 229, 211, .1); }
+.mmenu a:last-child { margin-top: 6px; border-top: 1px solid rgba(238, 229, 211, .14); border-radius: 0 0 11px 11px; }
 
 /* ---------- Toast ---------- */
 .toast { position: fixed; left: 50%; bottom: 26px; z-index: 130; visibility: hidden; transform: translate(-50%, calc(100% + 60px)); background: var(--ink); color: var(--ivory); padding: 14px 22px; border-radius: 999px; font-size: 14px; transition: transform .5s var(--ease); }
@@ -946,14 +951,14 @@ html.film-on, html.film-on body { overflow: hidden; }
 
 <template id="achiraTpl"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 376.2 404.1" fill="currentColor"><path d="M0.1,253.8 L0.1,325.5 L22.4,309.0 L22.4,272.0 L56.4,272.0 L56.4,236.5 L110.6,277.2 L110.6,282.0 L93.4,293.5 L93.4,321.5 L68.9,321.5 L65.9,324.2 L65.9,383.8 L85.1,404.1 L88.5,404.1 L88.5,342.2 L113.1,339.5 L113.1,303.5 L127.1,291.2 L160.5,315.5 L160.5,356.0 L182.4,373.8 L182.4,308.8 L55.4,210.0 L35.9,223.8 L35.9,253.8 Z M181.9,42.5 L160.4,61.0 L160.4,92.5 L128.1,116.5 L112.9,103.0 L112.9,63.5 L87.4,60.8 L87.4,0.0 L65.9,22.2 L65.9,80.8 L93.2,80.8 L93.2,111.5 L112.1,126.2 L112.1,129.8 L56.2,173.8 L56.2,133.0 L22.4,133.0 L22.4,100.2 L0.0,83.2 L0.0,152.5 L35.6,152.5 L35.6,185.8 L55.6,199.5 L181.9,97.8 Z M376.1,253.8 L376.1,325.5 L353.9,309.0 L353.9,272.0 L319.9,272.0 L319.9,236.5 L265.6,277.2 L265.6,282.0 L282.9,293.5 L282.9,321.5 L307.4,321.5 L310.4,324.2 L310.4,383.8 L291.1,404.1 L287.8,404.1 L287.8,342.2 L263.1,339.5 L263.1,303.5 L249.1,291.2 L215.8,315.5 L215.8,356.0 L193.9,373.8 L193.9,308.8 L320.9,210.0 L340.4,223.8 L340.4,253.8 Z M194.4,42.5 L215.9,61.0 L215.9,92.5 L248.1,116.5 L263.4,103.0 L263.4,63.5 L288.9,60.8 L288.9,0.0 L310.4,22.2 L310.4,80.8 L283.0,80.8 L283.0,111.5 L264.1,126.2 L264.1,129.8 L320.0,173.8 L320.0,133.0 L353.9,133.0 L353.9,100.2 L376.2,83.2 L376.2,152.5 L340.6,152.5 L340.6,185.8 L320.6,199.5 L194.4,97.8 Z"/></svg></template>
 
-<div class="mmenu" id="mmenu" aria-hidden="true">
+<div class="mmenu" id="mmenu" aria-hidden="true"><div class="mmenu__box">
   <a href="#/">Accueil</a>
   <a href="#/produits">Produits</a>
   <a href="#/heritage">Héritage</a>
   <a href="#/achira">ACHIRA</a>
   <a href="#/univers">Univers AKARBI</a>
   <a href="/compte" target="_top">Mon compte</a>
-</div>
+</div></div>
 
 <main id="contenu">
 
@@ -2508,12 +2513,15 @@ html.film-on, html.film-on body { overflow: hidden; }
   /* ================= Menu mobile ================= */
   const mm = $('#mmenu');
   const menuBtn = $('[data-menu]');
+  let menuY = 0;
   function openMenu() {
     mm.classList.add('open'); mm.setAttribute('aria-hidden', 'false');
     menuBtn.setAttribute('aria-expanded', 'true'); menuBtn.textContent = 'Fermer';
     document.documentElement.classList.add('menu-open');
     $('#nav').classList.remove('is-min');
-    setTimeout(() => { const a = $('a', mm); if (a) a.focus(); }, 60);
+    menuY = window.scrollY;
+    mm.style.setProperty('--menu-haut', Math.round($('.nav__pill').getBoundingClientRect().bottom + 8) + 'px');
+    setTimeout(() => { const a = $('a', mm); if (a) a.focus({ preventScroll: true }); }, 60);
   }
   function closeMenu(restore) {
     if (!mm.classList.contains('open')) return;
@@ -2523,7 +2531,9 @@ html.film-on, html.film-on body { overflow: hidden; }
     if (restore) menuBtn.focus({ preventScroll: true });
   }
   menuBtn.addEventListener('click', () => { if (mm.classList.contains('open')) closeMenu(true); else openMenu(); });
-  mm.addEventListener('click', (e) => { if (e.target.closest('a')) closeMenu(false); });
+  mm.addEventListener('click', (e) => { if (e.target === mm || e.target.closest('a')) closeMenu(false); });
+  // faire défiler la page referme le menu
+  window.addEventListener('scroll', () => { if (mm.classList.contains('open') && Math.abs(window.scrollY - menuY) > 40) closeMenu(false); }, { passive: true });
 
   /* ================= Texte : découpe en mots ================= */
   function splitWords(el) {
