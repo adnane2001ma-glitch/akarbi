@@ -1,15 +1,24 @@
 'use client'
 
+import Script from 'next/script'
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useState } from 'react'
 import { supabaseNavigateur } from '@/lib/supabase/navigateur'
 import { ChampMotDePasse, GOOGLE_SVG, messageAuth, PAYS, suiteDepuis, useGoogleActif } from '../outils'
 
+// Bandeau cookies du site (public/akarbi/cookies.js)
+declare global {
+  interface Window { akarbiCookies?: (champ?: HTMLElement) => Promise<void>; akarbiCookiesChoisi?: () => boolean }
+}
+
 export default function Page() {
   return (
-    <Suspense>
-      <Connexion />
-    </Suspense>
+    <>
+      <Suspense>
+        <Connexion />
+      </Suspense>
+      <Script src="/akarbi/cookies.js" />
+    </>
   )
 }
 
@@ -36,8 +45,18 @@ function Connexion() {
 
   const retour = (chemin: string) => `${location.origin}${chemin}?suite=${encodeURIComponent(suite)}`
 
+  // Création de profil : la question des cookies vient avant d'écrire, comme sur le compte à rebours.
+  // blur() ferme le clavier du téléphone, qui cacherait le bandeau.
+  function demanderCookies(e: React.FocusEvent<HTMLFormElement>) {
+    const champ = e.target as HTMLElement
+    if (mode !== 'inscription' || champ.tagName !== 'INPUT' || !window.akarbiCookies || window.akarbiCookiesChoisi?.()) return
+    champ.blur()
+    window.akarbiCookies(champ)
+  }
+
   async function google() {
     setErreur('')
+    await window.akarbiCookies?.()
     const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: retour('/auth/callback') } })
     if (error) setErreur(messageAuth(error))
   }
@@ -45,6 +64,7 @@ function Connexion() {
   async function valider(e: React.FormEvent) {
     e.preventDefault()
     setErreur('')
+    if (mode === 'inscription') await window.akarbiCookies?.()
     setEnvoi(true)
     const email = f.email.trim().toLowerCase()
     if (mode === 'connexion') {
@@ -115,7 +135,7 @@ function Connexion() {
         </>
       )}
 
-      <form className="a-pile" onSubmit={valider}>
+      <form className="a-pile" onSubmit={valider} onFocusCapture={demanderCookies}>
         {mode === 'inscription' && (
           <>
             <div className="a-grille2">

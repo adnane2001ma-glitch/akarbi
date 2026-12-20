@@ -74,7 +74,7 @@ export default function EspaceMembre() {
 
       <section className="c-carte" aria-label="Carte de membre">
         <div className="c-carte__haut">
-          <img src="/emails/akarbi-logo.png?v=2" alt="AKARBI" />
+          <span className="c-carte__marque">AKARBI</span>
           <span className="c-carte__statut">{membre ? 'Membre ACHIRA' : 'Le cercle'}</span>
         </div>
         <div className="c-carte__num">N° {String(profil.numero_membre).padStart(4, '0')}</div>

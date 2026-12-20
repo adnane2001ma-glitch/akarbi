@@ -398,8 +398,11 @@ section { position: relative; }
 .prod__profil .btn { min-height: 46px; padding: 0 20px; letter-spacing: .14em; }
 .prod__profil-act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
 .prod__profil-lien { min-height: 44px; font: 500 14px/1 var(--sans); color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
-.prod__profil--membre { border-color: var(--achira); }
-.prod__profil-num { font: 600 11px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--achira); }
+/* carte de membre : fond beige, monogramme rouge légèrement flou derrière le texte noir (même carte dans /compte) */
+.prod__profil--membre { position: relative; isolation: isolate; overflow: hidden; min-height: 210px; align-content: center; border-color: rgba(16, 35, 29, .16); background: #eee5d3; color: #0b0b0b; }
+.prod__profil--membre::before { content: ''; position: absolute; z-index: -1; inset: 8% 5%; background: url(img/monogramme-rouge.svg) center / contain no-repeat; opacity: .3; filter: blur(2px); }
+.prod__profil--membre p { color: #0b0b0b; font-weight: 500; }
+.prod__profil-num { font: 600 12px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: #0b0b0b; }
 .profil-alerte { margin: auto; width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 32px 28px 22px; border: 0; border-radius: 20px; background: var(--paper); color: var(--ink); text-align: center; }
 .profil-alerte::backdrop { background: rgba(3, 6, 5, .62); }
 .profil-alerte[open] { animation: profil-entre .4s var(--ease); }
@@ -1705,6 +1708,7 @@ html.film-on, html.film-on body { overflow: hidden; }
     const aller = e.target.closest('[data-profil-aller]');
     if (aller) {
       if (demande.choix) store.set(CHOIX, { ...demande.choix, le: Date.now() });
+      alerteProfil.close(); // sinon encore ouverte en revenant en arrière
       versConnexion(demande.suite, aller.dataset.profilAller);
     } else if (e.target === alerteProfil || e.target.closest('[data-profil-fermer]')) alerteProfil.close();
   });
