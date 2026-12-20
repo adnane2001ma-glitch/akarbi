@@ -822,7 +822,7 @@ html.rm .fin__paper { position: relative; min-height: 100vh; min-height: 100svh;
 .sh-hero__vid { display: none; position: fixed; height: 100vh; height: 100lvh; opacity: 0; transition: opacity .8s var(--ease); pointer-events: none; }
 .sh-hero:has(> img[src$="logo-cuir-poster.webp"]) > .sh-hero__vid { display: block; }
 .sh-hero__vid.on { opacity: 1; }
-.sh-hero > img[src$="logo-cuir-poster.webp"], .sh-hero > .sh-hero__vid { left: auto; width: min(100vh, 66vw); object-position: 50% 50%; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%); mask-image: linear-gradient(90deg, transparent 0, #000 22%); }
+.sh-hero > img[src$="logo-cuir-poster.webp"], .sh-hero > .sh-hero__vid { left: 0; width: 100%; object-fit: cover; object-position: 50% 50%; }
 .sh-logo { display: grid; gap: 18px; justify-items: start; color: var(--ivory); filter: drop-shadow(0 4px 40px rgba(0, 0, 0, .45)); }
 .sh-logo svg { width: clamp(220px, 28vw, 400px); height: auto; }
 .sh-hero::after { content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -949,9 +949,14 @@ html.film-on, html.film-on body { overflow: hidden; }
     var h = location.hash;
     // ?film (lien « Voir le film » du dashboard) : le film passe même s'il a déjà été vu
     var force = /[?&]film(=|&|$)/.test(location.search);
-    if ((h === '' || h === '#' || h === '#/') && (force || !sessionStorage.getItem('akarbi-film')) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // une seule fois à l'ouverture du site : retenu dès qu'il démarre, pour 24 h et dans tous les onglets
+    var vu = 0; try { vu = +localStorage.getItem('akarbi-film-vu') || 0; } catch (e) {}
+    var deja = sessionStorage.getItem('akarbi-film') || Date.now() - vu < 864e5;
+    if ((h === '' || h === '#' || h === '#/') && (force || !deja) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.getElementById('film').hidden = false;
       document.documentElement.classList.add('film-on');
+      sessionStorage.setItem('akarbi-film', '1');
+      try { localStorage.setItem('akarbi-film-vu', String(Date.now())); } catch (e) {}
     }
   } catch (e) {}
 })();
