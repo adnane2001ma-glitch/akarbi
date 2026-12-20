@@ -21,7 +21,7 @@ const carte = (image: string, titre: string, texte = '', lien = '', bouton = '')
 
 export const BOUTIQUE_DEFAUT: Boutique = {
   hero: {
-    image: 'img/logo-cuir.webp',
+    image: 'img/logo-cuir-poster.webp',
     surtitre: 'Chapter 01 — Première trace',
     phrase: 'Maison marocaine de cuir contemporain.',
     bouton1: 'Découvrir la collection', lien1: '#/produits',

@@ -816,9 +816,13 @@ html.rm .fin__paper { position: relative; min-height: 100vh; min-height: 100svh;
 .sh-hero { min-height: 100vh; min-height: 100svh; display: grid; align-items: end; overflow: hidden; background: var(--p950); clip-path: inset(0); }
 /* la photo reste fixe à l'écran, la page glisse par-dessus (comme Univers) */
 .sh-hero > img { position: fixed; height: 100vh; height: 100lvh; object-position: 50% 40%; }
-/* le logo en cuir : entier à droite, son fond noir se fond dans la page. Une autre photo choisie dans le dashboard garde le plein écran. */
-.sh-hero:has(> img[src$="logo-cuir.webp"]) { background: #070807; }
-.sh-hero > img[src$="logo-cuir.webp"] { left: auto; width: min(100vh, 66vw); object-position: 50% 50%; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%); mask-image: linear-gradient(90deg, transparent 0, #000 22%); }
+/* le logo en cuir (vidéo sans son en boucle, sa première image en attendant) : entier à droite, son fond noir se fond dans la page.
+   Une autre photo choisie dans le dashboard garde le plein écran, sans vidéo. */
+.sh-hero:has(> img[src$="logo-cuir-poster.webp"]) { background: #070807; }
+.sh-hero__vid { display: none; position: fixed; height: 100vh; height: 100lvh; opacity: 0; transition: opacity .8s var(--ease); pointer-events: none; }
+.sh-hero:has(> img[src$="logo-cuir-poster.webp"]) > .sh-hero__vid { display: block; }
+.sh-hero__vid.on { opacity: 1; }
+.sh-hero > img[src$="logo-cuir-poster.webp"], .sh-hero > .sh-hero__vid { left: auto; width: min(100vh, 66vw); object-position: 50% 50%; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%); mask-image: linear-gradient(90deg, transparent 0, #000 22%); }
 .sh-logo { display: grid; gap: 18px; justify-items: start; color: var(--ivory); filter: drop-shadow(0 4px 40px rgba(0, 0, 0, .45)); }
 .sh-logo svg { width: clamp(220px, 28vw, 400px); height: auto; }
 .sh-hero::after { content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -917,7 +921,8 @@ html.film-on, html.film-on body { overflow: hidden; }
     -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 72%, transparent 100%); }
 }
 @media (max-aspect-ratio: 1/1) {
-  .sh-hero > img[src$="logo-cuir.webp"] { left: 0; width: 100%; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 72%, transparent 100%); }
+  .sh-hero > .sh-hero__vid { top: 70px; bottom: auto; height: 46vh; height: 46svh; object-position: 50% 50%; }
+  .sh-hero > img[src$="logo-cuir-poster.webp"], .sh-hero > .sh-hero__vid { left: 0; width: 100%; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 72%, transparent 100%); }
 }
 @media (max-width: 560px) {
   .sh-promise li { padding: 22px var(--gut); }
@@ -993,7 +998,8 @@ html.film-on, html.film-on body { overflow: hidden; }
 
   <!-- 1. Haut de page -->
   <section class="sh-hero" data-tone="dark">
-    <img class="fill" src="img/logo-cuir.webp" data-b-src="hero.image" alt="Le monogramme AKARBI en morceaux de cuir rouge cousus" width="1254" height="1254" fetchpriority="high">
+    <img class="fill" src="img/logo-cuir-poster.webp" data-b-src="hero.image" alt="Le monogramme AKARBI en morceaux de cuir rouge cousus" width="960" height="960" fetchpriority="high">
+    <video class="fill sh-hero__vid" data-hero-vid muted loop playsinline preload="none" aria-hidden="true" poster="img/logo-cuir-poster.webp"></video>
     <div class="sh-hero__in">
       <div class="sh-hero__txt">
         <p class="eyebrow" data-reveal data-b="hero.surtitre">Chapter 01 — Première trace</p>
@@ -2534,6 +2540,26 @@ html.film-on, html.film-on body { overflow: hidden; }
     return { open: openViewer, close, isOpen: () => open };
   })();
 
+  /* ================= Vidéo du logo, en haut de l'accueil =================
+     Chargée après le film d'ouverture (pour ne pas le ralentir), jamais si l'appareil économise les données
+     ou si les animations sont réduites. Elle s'arrête quand on ne la voit plus. */
+  function videoAccueil() {
+    const v = $('[data-hero-vid]'), hero = v && v.closest('.sh-hero');
+    if (!v || RM || (navigator.connection && navigator.connection.saveData)) return;
+    if (getComputedStyle(v).display === 'none') return; // une autre photo est réglée dans le dashboard
+    let visible = true;
+    const jouer = () => {
+      if (!visible || document.hidden || root.classList.contains('film-on') || $('[data-page="home"]').hidden) { v.pause(); return; }
+      if (!v.src) { v.src = 'vid/logo-cuir.mp4'; v.addEventListener('playing', () => v.classList.add('on'), { once: true }); }
+      v.play().catch(() => {});
+    };
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; jouer(); }).observe(hero);
+    new MutationObserver(jouer).observe(root, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(jouer).observe($('[data-page="home"]'), { attributes: true, attributeFilter: ['hidden'] });
+    document.addEventListener('visibilitychange', jouer);
+    jouer();
+  }
+
   /* ================= Menu mobile ================= */
   const mm = $('#mmenu');
   const menuBtn = $('[data-menu]');
@@ -3556,6 +3582,7 @@ html.film-on, html.film-on body { overflow: hidden; }
     flechesPhotos();
     reprendreChoix();
     if (film.pending) film.start();
+    videoAccueil();
   });
 })();
 
