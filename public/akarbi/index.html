@@ -150,6 +150,7 @@ ul, ol { list-style: none; }
 
 /* ---------- Pages ---------- */
 .page { position: relative; }
+.page:focus { outline: none; }
 section { position: relative; }
 .pad { padding: clamp(96px, 14vh, 170px) var(--gut); }
 .light { background: var(--paper); color: var(--ink); }
@@ -3251,6 +3252,10 @@ html.film-on, html.film-on body { overflow: hidden; }
     window.scrollTo(0, 0);
     nav.classList.remove('is-min');
     const page = $(`.page[data-page="${name}"]`);
+    // le lien cliqué dans la barre (ou le bouton Menu) gardait le focus : la barre restait ouverte et ne se repliait plus
+    // en descendant. Le focus passe à la nouvelle page (utile aussi aux lecteurs d'écran).
+    const actif = document.activeElement;
+    if (actif && (nav.contains(actif) || mm.contains(actif))) { page.setAttribute('tabindex', '-1'); page.focus({ preventScroll: true }); }
     document.title = name === 'produit' ? `${[PRODUCTS[parts[1]].name, PRODUCTS[parts[1]].color].filter(Boolean).join(' ')} — AKARBI`
       : name === 'selection' ? `${sel.titre} — Héritage AKARBI`
       : { home: 'AKARBI — Trust your way', cinema: 'AKARBI — Trust your way', produits: 'Produits — AKARBI', heritage: 'Héritage — AKARBI', achira: 'ACHIRA — AKARBI', univers: 'Univers AKARBI' }[name];
