@@ -3179,6 +3179,10 @@ html.film-on, html.film-on body { overflow: hidden; }
   });
   // logo AKARBI de l'accueil : même dessin que celui de la barre
   $$('[data-logo]').forEach((h) => { const w = $('.nav__word svg', nav); if (w) h.appendChild(w.cloneNode(true)); });
+  // souris vraiment sur la barre (pas :hover, qui reste collé après un clic sur un lien ou un toucher sur téléphone)
+  let survol = false;
+  nav.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') survol = true; });
+  nav.addEventListener('pointerleave', () => { survol = false; });
   let lastY = window.scrollY;
   function navTick() {
     const y = window.scrollY;
@@ -3186,7 +3190,7 @@ html.film-on, html.film-on body { overflow: hidden; }
     const enHaut = y < 24;
     nav.classList.toggle('is-top', enHaut);
     if (enHaut) { nav.classList.remove('is-min'); navPin = -1; }
-    else if (!nav.matches(':hover') && !nav.contains(document.activeElement) && !mm.classList.contains('open')) {
+    else if (!survol && !nav.contains(document.activeElement) && !mm.classList.contains('open')) {
       // après un toucher sur le logo, la pilule reste tant qu'on n'a pas redescendu franchement
       if (y > 140 && y > lastY + 4 && (navPin < 0 || y > navPin + 120)) { nav.classList.add('is-min'); navPin = -1; }
       else if (y < lastY - 4) nav.classList.remove('is-min');
@@ -3251,6 +3255,7 @@ html.film-on, html.film-on body { overflow: hidden; }
     if (name === 'selection') renderSelection(sel.id);
     window.scrollTo(0, 0);
     nav.classList.remove('is-min');
+    survol = false; // nouvelle page : la souris restée sur le lien cliqué ne bloque plus la barre
     const page = $(`.page[data-page="${name}"]`);
     // le lien cliqué dans la barre (ou le bouton Menu) gardait le focus : la barre restait ouverte et ne se repliait plus
     // en descendant. Le focus passe à la nouvelle page (utile aussi aux lecteurs d'écran).
