@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { ID_RE, nettoyerProduit } from '@/lib/catalogue'
+import { ecrireProduit, ID_RE, nettoyerProduit } from '@/lib/catalogue'
 import { sb } from '@/lib/supabase'
 
 type Ctx = { params: Promise<{ id: string }> }
@@ -7,12 +7,12 @@ type Ctx = { params: Promise<{ id: string }> }
 const filtre = (id: string) => `rest/v1/produits?id=eq.${encodeURIComponent(id)}`
 
 async function enregistrer(id: string, donnees: Record<string, unknown>) {
-  const r = await sb(filtre(id), {
+  const { r, erreur } = await ecrireProduit((corps) => sb(filtre(id), {
     method: 'PATCH',
     headers: { 'content-type': 'application/json', prefer: 'return=representation' },
-    body: JSON.stringify({ ...donnees, updated_at: new Date().toISOString() }),
-  })
-  if (!r.ok) return NextResponse.json({ error: await r.text() }, { status: 502 })
+    body: JSON.stringify({ ...corps, updated_at: new Date().toISOString() }),
+  }), donnees)
+  if (!r.ok || erreur) return NextResponse.json({ error: erreur || 'Erreur Supabase' }, { status: 502 })
   if (!((await r.json()) as unknown[]).length) return NextResponse.json({ error: 'Produit introuvable.' }, { status: 404 })
   return NextResponse.json({ ok: true })
 }

@@ -47,8 +47,8 @@ export const slug = (s: string) =>
     .replace(/^-+|-+$/g, '')
     .slice(0, 60)
 
-export const formatPrix = (eur: number | null, mad: number | null) =>
-  [eur != null ? `${eur.toLocaleString('fr-FR')} €` : '', mad != null ? `${mad.toLocaleString('fr-FR')} MAD` : '']
+export const formatPrix = (eur: number | null, mad: number | null, usd?: number | null) =>
+  [eur != null ? `${eur.toLocaleString('fr-FR')} €` : '', mad != null ? `${mad.toLocaleString('fr-FR')} MAD` : '', usd != null ? `${usd.toLocaleString('fr-FR')} $` : '']
     .filter(Boolean)
     .join(' · ') || 'Prix non renseigné'
 

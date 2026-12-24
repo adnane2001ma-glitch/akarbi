@@ -74,7 +74,7 @@ export default function Tableau() {
                   <h3>{p.nom}{p.coloris && ` — ${p.coloris}`}</h3>
                   <p>
                     <span className={`a-badge ${p.publie ? 'a-badge--on' : 'a-badge--off'}`}>{p.publie ? 'En ligne' : 'Masqué'}</span>
-                    {[p.categorie, formatPrix(p.prix_eur, p.prix_mad), p.tailles.join(' · ') || 'Aucune taille']
+                    {[p.categorie, formatPrix(p.prix_eur, p.prix_mad, p.prix_usd), p.tailles.join(' · ') || 'Aucune taille']
                       .filter(Boolean)
                       .join('  ·  ')}
                   </p>

@@ -12,6 +12,7 @@ export type Produit = {
   collection: string
   prix_eur: number | null
   prix_mad: number | null
+  prix_usd: number | null
   couleur: string
   couleur2: string | null
   etiquette: string
@@ -39,7 +40,7 @@ export const RUBRIQUES_PAR_DEFAUT: Rubrique[] = [
 
 export const PRODUIT_VIDE: Produit = {
   id: '', nom: '', nom_carte: '', coloris: '', categorie: '', collection: 'Chapter 01 — Première trace',
-  prix_eur: null, prix_mad: null, couleur: '#12281f', couleur2: null, etiquette: 'Nouveauté',
+  prix_eur: null, prix_mad: null, prix_usd: null, couleur: '#12281f', couleur2: null, etiquette: 'Nouveauté',
   description: '', details: [], rubriques: RUBRIQUES_PAR_DEFAUT, tailles: [], note: '',
   photos: [], homme: true, femme: true, ordre: 0, ordre_femme: null, publie: false, heritage: [],
 }
@@ -77,8 +78,8 @@ export function nettoyerProduit(x: Record<string, unknown>): Resultat<Produit> {
   if (!ID_RE.test(id)) return { ok: false, erreur: 'L’adresse de la page ne doit contenir que des lettres minuscules, des chiffres et des tirets.' }
   const nom = texte(x.nom, 80)
   if (!nom) return { ok: false, erreur: 'Le nom du produit est obligatoire.' }
-  const prix_eur = prix(x.prix_eur), prix_mad = prix(x.prix_mad)
-  if (Number.isNaN(prix_eur) || Number.isNaN(prix_mad)) return { ok: false, erreur: 'Un prix n’est pas valide.' }
+  const prix_eur = prix(x.prix_eur), prix_mad = prix(x.prix_mad), prix_usd = prix(x.prix_usd)
+  if (Number.isNaN(prix_eur) || Number.isNaN(prix_mad) || Number.isNaN(prix_usd)) return { ok: false, erreur: 'Un prix n’est pas valide.' }
   const couleur = texte(x.couleur, 7)
   if (!COULEUR_RE.test(couleur)) return { ok: false, erreur: 'La couleur de la pastille n’est pas valide.' }
   const couleur2 = x.couleur2 ? texte(x.couleur2, 7) : null
@@ -105,6 +106,7 @@ export function nettoyerProduit(x: Record<string, unknown>): Resultat<Produit> {
       collection: texte(x.collection, 80),
       prix_eur,
       prix_mad,
+      prix_usd,
       couleur,
       couleur2,
       etiquette: texte(x.etiquette, 30),
@@ -136,6 +138,21 @@ export function nettoyerSignature(v: unknown): Resultat<Signature[]> {
   return { ok: true, valeur: out }
 }
 
+// Écrit un produit. Tant que la colonne prix_usd n'existe pas dans Supabase (SQL pas encore lancé),
+// on enregistre sans elle si elle est vide ; sinon on explique quoi faire.
+export const SQL_PRIX_USD = 'alter table public.produits add column if not exists prix_usd numeric(10,2) check (prix_usd >= 0);'
+export async function ecrireProduit(envoyer: (corps: Record<string, unknown>) => Promise<Response>, donnees: Record<string, unknown>) {
+  const r = await envoyer(donnees)
+  if (r.ok || !('prix_usd' in donnees)) return { r, erreur: r.ok ? '' : await r.text() }
+  const txt = await r.text()
+  if (!/prix_usd/.test(txt)) return { r, erreur: txt }
+  if (donnees.prix_usd != null) return { r, erreur: 'Le prix en dollars n’est pas encore activé : lancez une fois ce code dans Supabase (SQL Editor → New query → Run) : ' + SQL_PRIX_USD }
+  const { prix_usd: _absent, ...reste } = donnees
+  void _absent
+  const r2 = await envoyer(reste)
+  return { r: r2, erreur: r2.ok ? '' : await r2.text() }
+}
+
 // Forme attendue par le JavaScript de public/akarbi/index.html
 export function versSite(p: Produit) {
   const g = p.photos
@@ -150,6 +167,7 @@ export function versSite(p: Produit) {
     coll: p.collection,
     eur: p.prix_eur,
     mad: p.prix_mad,
+    usd: p.prix_usd ?? null,
     swatch: p.couleur2 ? `linear-gradient(180deg,${p.couleur} 50%,${p.couleur2} 50%)` : p.couleur,
     face: g[0]?.url ?? '',
     back: g[1]?.url ?? g[0]?.url ?? '',

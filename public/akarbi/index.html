@@ -1724,8 +1724,20 @@ html.film-on, html.film-on body { overflow: hidden; }
     },
   };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const montant = (n, devise) => (n == null ? '' : n.toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + (devise === 'eur' ? '\u00a0€' : '\u00a0MAD'));
-  const prix = (eur, mad) => [montant(eur, 'eur'), montant(mad, 'mad')].filter(Boolean).join(' · ');
+  // Monnaie du visiteur, selon son pays (/api/pays) : dirhams au Maroc, euros en Europe, dollars ailleurs
+  let DEVISE = 'eur';
+  try { DEVISE = sessionStorage.getItem('akarbi-devise') || 'eur'; } catch (e) {}
+  const SYMBOLE = { eur: '\u00a0€', mad: '\u00a0MAD', usd: '\u00a0$' };
+  const montant = (n, devise) => (n == null ? '' : n.toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + SYMBOLE[devise]);
+  // [montant, monnaie] d'une pièce : prix du dashboard ; dollars vides = euro × 1,10 arrondi à la dizaine (comme lib/devise.ts) ;
+  // sinon le prix qui existe
+  function prixDe(p) {
+    if (p[DEVISE] != null) return [p[DEVISE], DEVISE];
+    if (DEVISE === 'usd' && p.eur != null) return [Math.round((p.eur * 1.1) / 10) * 10, 'usd'];
+    for (const d of ['eur', 'mad', 'usd']) if (p[d] != null) return [p[d], d];
+    return [null, DEVISE];
+  }
+  const prix = (p) => montant(...prixDe(p));
   // les produits du même nom sont les coloris d'une même pièce
   const coloris = (p) => Object.values(PRODUCTS).filter((x) => x.name === p.name);
 
@@ -1823,6 +1835,12 @@ html.film-on, html.film-on body { overflow: hidden; }
   async function chargerCatalogue() {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 3000);
+    // en même temps que le catalogue : la monnaie du pays (?pays=XX pour vérifier un autre pays)
+    const essai = new URLSearchParams(location.search).get('pays');
+    const devise = fetch('/api/pays' + (essai ? '?pays=' + encodeURIComponent(essai) : ''), { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (j && SYMBOLE[j.devise]) { DEVISE = j.devise; try { sessionStorage.setItem('akarbi-devise', DEVISE); } catch (e) {} } })
+      .catch(() => {});
     try {
       const r = await fetch('/api/catalogue', { signal: ctrl.signal });
       if (!r.ok) return;
@@ -1841,6 +1859,7 @@ html.film-on, html.film-on body { overflow: hidden; }
     } catch (e) {
       /* catalogue indisponible : on garde les produits de secours */
     } finally {
+      await devise; // la monnaie est connue avant d'afficher les prix, même sans catalogue
       clearTimeout(t);
     }
   }
@@ -1940,7 +1959,7 @@ html.film-on, html.film-on body { overflow: hidden; }
         ${p.back && p.back !== p.face ? `<img src="${esc(p.back)}" alt="" loading="lazy">` : ''}
       </a>
       <h3 class="pcard__name"><a href="#/produit/${esc(p.id)}">${esc(p.cardName || p.name)}${p.color ? ` — ${esc(p.color)}` : ''}</a></h3>
-      <p class="pcard__price">${esc(prix(p.eur, p.mad))}</p>
+      <p class="pcard__price">${esc(prix(p))}</p>
       ${cl.length > 1 ? `<p class="pcard__colors">${cl.map((x) => `<i style="background:${esc(x.swatch)}" title="${esc(x.color)}"></i>`).join('')}<span>${cl.length} coloris</span></p>` : ''}
     </article>`;
   }
@@ -1982,8 +2001,7 @@ html.film-on, html.film-on body { overflow: hidden; }
     const cl = coloris(p);
     const autres = Object.values(PRODUCTS).filter((x) => x.id !== p.id && x.name !== p.name);
     const suggestions = [...autres.filter((x) => x.cat && x.cat === p.cat), ...autres.filter((x) => !x.cat || x.cat !== p.cat), ...cl.filter((x) => x.id !== p.id)].slice(0, 3);
-    const principal = p.eur != null ? montant(p.eur, 'eur') : montant(p.mad, 'mad');
-    const second = p.eur != null && p.mad != null ? montant(p.mad, 'mad') : '';
+    const principal = prix(p), second = '';
     const sizes = p.sizes || [];
     const infos = (p.infos || []).filter((r) => r.titre && r.texte);
     const herit = (p.heritage || []).map(selection).filter(Boolean);
@@ -2252,13 +2270,15 @@ html.film-on, html.film-on body { overflow: hidden; }
     } else {
       list.innerHTML = cart.items.map((i, k) => {
         const p = PRODUCTS[i.id];
-        return `<div class="cart__item"><img src="${esc(p.face)}" alt=""><div><b>${esc(p.name)}${p.color ? ` — ${esc(p.color)}` : ''}</b><small>${i.size ? `Taille ${esc(i.size)} · ` : ''}${esc(prix(p.eur, p.mad))}</small>
+        return `<div class="cart__item"><img src="${esc(p.face)}" alt=""><div><b>${esc(p.name)}${p.color ? ` — ${esc(p.color)}` : ''}</b><small>${i.size ? `Taille ${esc(i.size)} · ` : ''}${esc(prix(p))}</small>
           <div class="qty"><button type="button" data-q="${k}" data-d="-1" aria-label="Retirer une pièce">−</button><span>${i.qty}</span><button type="button" data-q="${k}" data-d="1" aria-label="Ajouter une pièce">+</button></div></div>
           <button type="button" class="cart__rm" data-rm="${k}">Retirer</button></div>`;
       }).join('');
     }
-    const somme = (k) => { const l = cart.items.filter((i) => PRODUCTS[i.id][k] != null); return l.length ? l.reduce((a, i) => a + i.qty * PRODUCTS[i.id][k], 0) : null; };
-    $('[data-cart-total]').textContent = prix(somme('eur'), somme('mad')) || montant(0, 'eur');
+    // total par monnaie (une pièce sans prix dans la monnaie du visiteur garde la sienne)
+    const tot = {};
+    cart.items.forEach((i) => { const [n, d] = prixDe(PRODUCTS[i.id]); if (n != null) tot[d] = (tot[d] || 0) + i.qty * n; });
+    $('[data-cart-total]').textContent = Object.entries(tot).map(([d, n]) => montant(n, d)).join(' · ') || montant(0, DEVISE);
     if (cartEl.classList.contains('open')) rack.render();
   }
   const cartEl = $('#cart');
@@ -2502,7 +2522,7 @@ html.film-on, html.film-on body { overflow: hidden; }
       panel.innerHTML = `
         <p class="eyebrow">Ta collection — Chapter 01</p>
         <div><h2 class="h3" id="viewer-title">${p.name}</h2><p class="viewer__meta">${p.color}</p></div>
-        <p class="viewer__price">${esc(prix(p.eur, p.mad))}</p>
+        <p class="viewer__price">${esc(prix(p))}</p>
         <ul class="viewer__details">${key.map((d, i) => `<li><b>${i + 1}</b><span>${d}</span></li>`).join('')}</ul>
         <dl class="viewer__facts"><div><dt>Taille</dt><dd>${it.size}</dd></div><div><dt>Quantité</dt><dd>${it.qty}</dd></div></dl>
         <a class="link" href="#/produit/${p.id}" style="justify-self:start">Fiche complète <span>→</span></a>

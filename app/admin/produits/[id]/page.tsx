@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import { PRODUIT_VIDE, RUBRIQUES_PAR_DEFAUT, type Produit } from '@/lib/catalogue'
+import { prixUsdAuto } from '@/lib/devise'
 import { FAMILLES, trierSelections, type Selection } from '@/lib/heritage'
 import Entete from '../../Entete'
 import { api, CATEGORIES, envoyerPhoto, GAMMES_TAILLES, slug } from '../../outils'
@@ -176,7 +177,13 @@ export default function EditeurProduit() {
                 <span>Prix en dirhams (MAD)</span>
                 <input type="number" min={0} step="0.01" inputMode="decimal" value={p.prix_mad ?? ''} onChange={(e) => maj('prix_mad', e.target.value === '' ? null : Number(e.target.value))} placeholder="3500" />
               </label>
+              <label className="a-champ">
+                <span>Prix en dollars ($)</span>
+                <input type="number" min={0} step="0.01" inputMode="decimal" value={p.prix_usd ?? ''} onChange={(e) => maj('prix_usd', e.target.value === '' ? null : Number(e.target.value))} placeholder={p.prix_eur != null ? String(prixUsdAuto(p.prix_eur)) : '350'} />
+                <small>{p.prix_usd == null && p.prix_eur != null ? `Vide : ${prixUsdAuto(p.prix_eur)} $, calculé depuis l’euro.` : 'Laissez vide pour le calculer depuis l’euro.'}</small>
+              </label>
             </div>
+            <p className="a-aide" style={{ margin: 0 }}>Chaque visiteur voit le prix de son pays : dirhams au Maroc, euros en Europe, dollars ailleurs.</p>
           </section>
 
           <section className="a-carte a-pile">
