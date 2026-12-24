@@ -31,9 +31,9 @@ function Connexion() {
   const achat = params.get('achat') === '1'
   const deconnecte = params.get('deconnecte') === '1'
   const [aConfirmer, setAConfirmer] = useState('')
-  const [f, setF] = useState({ email: '', motDePasse: '', prenom: '', nom: '', telephone: '', date_naissance: '', ville: '', pays: 'Maroc', newsletter: false })
+  const [f, setF] = useState({ email: '', motDePasse: '', prenom: '', nom: '', telephone: '', date_naissance: '', ville: '', pays: 'Maroc' })
   const maj = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) =>
-    setF((x) => ({ ...x, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }))
+    setF((x) => ({ ...x, [k]: e.target.value }))
 
   const googleActif = useGoogleActif()
   const supabase = supabaseNavigateur()
@@ -85,7 +85,8 @@ function Connexion() {
         emailRedirectTo: retour('/auth/callback'),
         data: {
           prenom: f.prenom.trim(), nom: f.nom.trim(), telephone: f.telephone.trim(), date_naissance: f.date_naissance,
-          ville: f.ville.trim(), pays: f.pays.trim(), newsletter: f.newsletter,
+          // créer son compte = rejoindre le cercle (dit sous le bouton) ; ajouté à la liste une fois l'email confirmé (supabase/comptes.sql)
+          ville: f.ville.trim(), pays: f.pays.trim(), newsletter: true,
         },
       },
     })
@@ -166,14 +167,13 @@ function Connexion() {
               <input type="date" max={new Date().toISOString().slice(0, 10)} value={f.date_naissance} onChange={maj('date_naissance')} />
               <small>Pour une attention le jour de ton anniversaire.</small>
             </label>
-            <label className="a-case"><input type="checkbox" checked={f.newsletter} onChange={maj('newsletter')} /> <span>Rejoindre le cercle : recevoir les messages d’AKARBI par email (facultatif)</span></label>
           </>
         )}
 
         {erreur && <p className="a-msg a-msg--erreur" role="alert">{erreur}</p>}
         <button className="a-btn a-btn--plein c-plein" disabled={envoi}>{envoi ? 'Un instant…' : mode === 'connexion' ? 'Se connecter' : 'Créer mon compte'}</button>
-        {/* pas de case à cocher : le bandeau cookies pose la question avant d'écrire, comme sur le compte à rebours */}
-        {mode === 'inscription' && <p className="a-aide" style={{ textAlign: 'center' }}>En créant ton compte, tu acceptes la <a href="/akarbi-gate/confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>.</p>}
+        {/* pas de case à cocher, comme sur le compte à rebours : le bandeau cookies pose la question avant d'écrire */}
+        {mode === 'inscription' && <p className="a-aide" style={{ textAlign: 'center' }}>En créant ton compte, tu rejoins le cercle : tu recevras les emails d’AKARBI (les nouvelles pièces, les nouvelles de la maison). Désinscription en un clic, depuis ton compte ou chaque email. <a href="/akarbi-gate/confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité</a>.</p>}
       </form>
     </main>
   )
