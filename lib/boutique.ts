@@ -167,7 +167,7 @@ export function nettoyerFilm(x: unknown): Film {
 
 /* ---------- Lecture / écriture ---------- */
 
-async function lire<T>(fichier: string, nettoyer: (x: unknown) => T): Promise<{ valeur: T; enregistre: boolean }> {
+export async function lire<T>(fichier: string, nettoyer: (x: unknown) => T): Promise<{ valeur: T; enregistre: boolean }> {
   const r = await sb(`storage/v1/object/${BUCKET}/${fichier}`, { signal: AbortSignal.timeout(2500) }).catch(() => null)
   if (r?.ok) {
     const j = await r.json().catch(() => null)
@@ -176,7 +176,7 @@ async function lire<T>(fichier: string, nettoyer: (x: unknown) => T): Promise<{ 
   return { valeur: nettoyer(null), enregistre: false }
 }
 
-async function ecrire(fichier: string, valeur: unknown) {
+export async function ecrire(fichier: string, valeur: unknown) {
   await assurerBucket()
   const r = await sb(`storage/v1/object/${BUCKET}/${fichier}`, {
     method: 'POST',

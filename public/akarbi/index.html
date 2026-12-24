@@ -505,6 +505,9 @@ section { position: relative; }
 .cart__rm { font-size: 12px; color: var(--ink2); text-decoration: underline; }
 .cart__foot { padding: 22px 26px 30px; border-top: 1px solid rgba(16, 35, 29, .12); display: grid; gap: 14px; }
 .cart__total { display: flex; justify-content: space-between; font: 600 16px/1 var(--sans); }
+.cart__livraison { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin-bottom: 12px; font: 400 13px/1.4 var(--sans); color: rgba(16, 35, 29, .72); }
+.cart__livraison b { font-weight: 600; color: var(--ink); }
+.cart__livraison small { grid-column: 1 / -1; font-size: 12px; }
 .cart__empty { padding: 40px 0; color: var(--ink2); }
 
 /* ---------- Mobile menu ---------- */
@@ -1660,6 +1663,7 @@ html.film-on, html.film-on body { overflow: hidden; }
     </div>
     <div class="cart__list" data-cart-list></div>
     <div class="cart__foot">
+      <div class="cart__livraison" data-cart-livraison hidden></div>
       <div class="cart__total"><span>Total</span><span data-cart-total>0 €</span></div>
       <button type="button" class="btn btn--solid" style="background:var(--ink);color:var(--ivory)" data-commander>Commander</button>
       <p class="note" data-commander-note>Le paiement en ligne ouvre bientôt. Ton panier reste enregistré sur cet appareil.</p>
@@ -1738,6 +1742,8 @@ html.film-on, html.film-on body { overflow: hidden; }
     return [null, DEVISE];
   }
   const prix = (p) => montant(...prixDe(p));
+  // Livraison réglée dans le dashboard (/admin/livraison), reçue avec /api/accueil : une zone par monnaie
+  let LIVRAISON = null;
   // les produits du même nom sont les coloris d'une même pièce
   const coloris = (p) => Object.values(PRODUCTS).filter((x) => x.name === p.name);
 
@@ -2278,6 +2284,19 @@ html.film-on, html.film-on body { overflow: hidden; }
     // total par monnaie (une pièce sans prix dans la monnaie du visiteur garde la sienne)
     const tot = {};
     cart.items.forEach((i) => { const [n, d] = prixDe(PRODUCTS[i.id]); if (n != null) tot[d] = (tot[d] || 0) + i.qty * n; });
+    // livraison de la zone du visiteur, ajoutée au total
+    const liv = $('[data-cart-livraison]'), zone = LIVRAISON && LIVRAISON.zones.find((z) => z.id === DEVISE);
+    liv.hidden = !cart.items.length || !zone;
+    if (cart.items.length && zone) {
+      const sous = tot[DEVISE] || 0, offerte = zone.prix === 0 || (zone.offerte_des != null && sous >= zone.offerte_des);
+      if (!zone.actif) liv.innerHTML = '<span>Livraison</span><b>Pas encore disponible</b><small>Nous ne livrons pas encore ' + esc(zone.nom === 'Reste du monde' ? 'dans ton pays' : 'cette zone (' + zone.nom + ')') + '.</small>';
+      else {
+        if (!offerte) tot[DEVISE] = sous + zone.prix;
+        const reste = !offerte && zone.offerte_des != null ? zone.offerte_des - sous : 0;
+        liv.innerHTML = '<span>Livraison · ' + esc(zone.nom) + '</span><b>' + (offerte ? 'Offerte' : esc(montant(zone.prix, DEVISE))) + '</b>'
+          + '<small>' + esc(zone.delai || '') + (reste > 0 ? (zone.delai ? ' · ' : '') + 'Offerte dès ' + esc(montant(zone.offerte_des, DEVISE)) + ', encore ' + esc(montant(reste, DEVISE)) : '') + '</small>';
+      }
+    }
     $('[data-cart-total]').textContent = Object.entries(tot).map(([d, n]) => montant(n, d)).join(' · ') || montant(0, DEVISE);
     if (cartEl.classList.contains('open')) rack.render();
   }
@@ -3610,6 +3629,7 @@ html.film-on, html.film-on body { overflow: hidden; }
     if (c) { try { applyHome(c); } catch (e) { console.warn('Accueil AKARBI : réglages ignorés', e); } }
     if (c && c.boutique) { try { applyBoutique(c.boutique); } catch (e) { console.warn('Accueil boutique : contenu ignoré', e); } }
     if (c && c.film) film.configurer(c.film);
+    if (c && c.livraison && Array.isArray(c.livraison.zones)) LIVRAISON = c.livraison;
   })]).finally(() => {
     cart.charger();
     renderCards();

@@ -17,6 +17,7 @@ export default function Entete() {
         <Link className="a-btn" href="/admin/opening">Opening</Link>
         <Link className="a-btn" href="/admin/clients">Membres</Link>
         <Link className="a-btn" href="/admin/inscrits">Emails</Link>
+        <Link className="a-btn" href="/admin/livraison">Livraison</Link>
         <Link className="a-btn" href="/admin/visites">Visites</Link>
         <a className="a-btn" href="/akarbi/index.html#/produits" target="_blank" rel="noopener">Voir le site</a>
         <button type="button" className="a-btn" onClick={deconnexion}>Déconnexion</button>
