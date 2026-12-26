@@ -17,4 +17,7 @@ alter table public.commandes alter column user_id drop not null;
 alter table public.commandes drop constraint if exists commandes_user_id_fkey;
 alter table public.commandes add constraint commandes_user_id_fkey foreign key (user_id) references auth.users(id) on delete set null;
 
+-- Chaque client lit ses propres commandes dans « Mon compte » (règle de sécurité déjà en place dans comptes.sql)
+grant select on public.commandes to authenticated;
+
 notify pgrst, 'reload schema';
