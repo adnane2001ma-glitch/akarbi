@@ -19,7 +19,7 @@ export function contenuCommande(site: string, c: Commande, delai: string) {
   const tableau = `
   <tr><td class="pad" style="padding:30px 56px 0">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-      ${c.articles.map((x) => ligne(`${esc(x.nom)}${x.taille ? ` · Taille ${esc(x.taille)}` : ''}${x.qte > 1 ? ` × ${x.qte}` : ''}`, m(x.prix * x.qte))).join('')}
+      ${c.articles.map((x) => ligne(`${esc(x.nom)}${x.taille ? ` · Taille ${esc(x.taille)}` : ''}${x.quantite > 1 ? ` × ${x.quantite}` : ''}`, m(x.prix * x.quantite))).join('')}
       ${ligne('Livraison', c.livraison ? m(c.livraison) : 'Offerte')}
       ${ligne('Total payé', m(c.total), true)}
     </table>
@@ -37,7 +37,7 @@ ${paragraphe(`Une question ? Réponds simplement à cet email.<br><a href="${sit
   const html = gabarit({ site, sujet: sujetCommande(c), preheader: `Commande n° ${c.numero} · ${m(c.total)}`, corps })
   const text = [
     `Merci${prenom ? ` ${prenom}` : ''}. Ta commande AKARBI n° ${c.numero} est confirmée.`, '',
-    ...c.articles.map((x) => `- ${x.nom}${x.taille ? ` · Taille ${x.taille}` : ''}${x.qte > 1 ? ` × ${x.qte}` : ''} : ${m(x.prix * x.qte)}`),
+    ...c.articles.map((x) => `- ${x.nom}${x.taille ? ` · Taille ${x.taille}` : ''}${x.quantite > 1 ? ` × ${x.quantite}` : ''} : ${m(x.prix * x.quantite)}`),
     `Livraison : ${c.livraison ? m(c.livraison) : 'offerte'}`, `Total payé : ${m(c.total)}`, '',
     'Livraison :', ...adresse, delai, '',
     'Nous t’écrivons dès que ton colis part, avec son numéro de suivi.',
@@ -75,6 +75,6 @@ async function envoyer(c: Commande, cle: string, sujet: string, contenu: (site: 
   if (!r.ok) console.error('Resend commande', r.status, await r.text())
   return r.ok
 }
-export const envoyerConfirmation = (c: Commande, delai: string) => envoyer(c, `commande-${c.id}`, sujetCommande(c), (site) => contenuCommande(site, c, delai))
+export const envoyerConfirmation = (c: Commande, delai: string) => envoyer(c, `commande-${c.session_stripe || c.id}`, sujetCommande(c), (site) => contenuCommande(site, c, delai))
 // une seule fois par numéro de suivi (repasser en « Expédiée » avec le même numéro n'envoie rien de plus)
-export const envoyerExpedition = (c: Commande, delai: string) => envoyer(c, `expedition-${c.id}-${(c.suivi || '').trim()}`.slice(0, 256), sujetExpedition(c), (site) => contenuExpedition(site, c, delai))
+export const envoyerExpedition = (c: Commande, delai: string) => envoyer(c, `expedition-${c.session_stripe || c.id}-${(c.suivi || '').trim()}`.slice(0, 256), sujetExpedition(c), (site) => contenuExpedition(site, c, delai))

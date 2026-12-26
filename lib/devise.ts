@@ -10,6 +10,20 @@ export function deviseDuPays(pays: string | null | undefined): Devise {
   return 'usd'
 }
 
-// Prix en dollars laissé vide dans le dashboard : calculé depuis l'euro (× 1,10), arrondi à la dizaine
-export const TAUX_USD = 1.1
-export const prixUsdAuto = (eur: number) => Math.round((eur * TAUX_USD) / 10) * 10
+// UNE seule règle de prix, partout (boutique, panier, paiement, compte, dashboard) :
+// le visiteur voit toujours UNE monnaie, celle de son pays. Un prix laissé vide dans le dashboard est
+// calculé depuis l'euro (1 € = 11 MAD = 1,10 $), arrondi à la dizaine. Jamais de mélange de monnaies.
+export const TAUX: Record<Devise, number> = { eur: 1, mad: 11, usd: 1.1 }
+export const SYMBOLES: Record<Devise, string> = { eur: '€', mad: 'MAD', usd: '$' }
+export const prixAuto = (eur: number, devise: Devise) => (devise === 'eur' ? eur : Math.round((eur * TAUX[devise]) / 10) * 10)
+export const prixUsdAuto = (eur: number) => prixAuto(eur, 'usd')
+type Prix = { eur?: number | null; mad?: number | null; usd?: number | null }
+// prix d'une pièce dans la monnaie demandée (null si la pièce n'a aucun prix)
+export function prixDans(p: Prix, devise: Devise): number | null {
+  const v = p[devise]
+  if (v != null) return Number(v)
+  // base en euros ; à défaut, ramenée depuis l'autre prix connu
+  const eur = p.eur != null ? Number(p.eur) : p.mad != null ? Number(p.mad) / TAUX.mad : p.usd != null ? Number(p.usd) / TAUX.usd : null
+  return eur == null ? null : prixAuto(eur, devise)
+}
+export const montantDevise = (n: number, d: Devise) => `${n.toLocaleString('fr-FR', { maximumFractionDigits: 2 })}\u00a0${SYMBOLES[d]}`

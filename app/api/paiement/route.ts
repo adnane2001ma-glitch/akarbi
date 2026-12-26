@@ -18,8 +18,9 @@ export async function POST(req: Request) {
   if (!membre?.email) return NextResponse.json({ error: 'Connecte-toi à ton profil pour commander.', profil: true }, { status: 401 })
 
   const corps = (await req.json().catch(() => null)) as { articles?: unknown; pays?: string } | null
-  // pays : celui que donne Vercel ; ?pays d'essai seulement hors production
-  const essai = process.env.VERCEL_ENV !== 'production' && typeof corps?.pays === 'string' ? corps.pays : null
+  // même règle que /api/pays (la boutique) : le ?pays d'essai, sinon le pays donné par Vercel.
+  // Sans risque : Stripe ne livre que dans les pays de la zone de cette monnaie.
+  const essai = typeof corps?.pays === 'string' && /^[A-Za-z]{2}$/.test(corps.pays) ? corps.pays : null
   const devise = deviseDuPays(essai || req.headers.get('x-vercel-ip-country'))
 
   const [rp, { valeur: livraison }] = await Promise.all([sb('rest/v1/produits?select=*&publie=eq.true'), lireLivraison()])
@@ -43,7 +44,7 @@ export async function POST(req: Request) {
       customer_email: membre.email,
       client_reference_id: membre.id,
       line_items: calcul.articles.map((a) => ({
-        quantity: a.qte,
+        quantity: a.quantite,
         price_data: {
           currency: devise,
           unit_amount: centimes(a.prix),
@@ -65,7 +66,7 @@ export async function POST(req: Request) {
         user_id: membre.id,
         devise,
         // une pièce par champ (Stripe : 500 caractères par champ, 50 champs)
-        ...Object.fromEntries(calcul.articles.map((a, i) => [`a${i}`, JSON.stringify([a.id, a.taille, a.qte, a.prix, a.nom.slice(0, 200)])])),
+        ...Object.fromEntries(calcul.articles.map((a, i) => [`a${i}`, JSON.stringify([a.id, a.taille, a.quantite, a.prix, a.nom.slice(0, 200)])])),
         sous_total: String(calcul.sousTotal),
         livraison: String(calcul.frais),
       },

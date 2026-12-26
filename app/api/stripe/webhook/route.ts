@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { enregistrerCommande, type Article, type Commande } from '@/lib/commandes'
+import { enregistrerCommande, type Article } from '@/lib/commandes'
 import type { Devise } from '@/lib/devise'
 import { envoyerConfirmation } from '@/lib/emails/commande'
 import { lireLivraison } from '@/lib/livraison'
@@ -32,8 +32,8 @@ export async function POST(req: Request) {
 
   const md = s.metadata || {}
   const articles: Article[] = Object.keys(md).filter((k) => /^a\d+$/.test(k)).sort((a, b) => +a.slice(1) - +b.slice(1)).map((k) => {
-    const [id, taille, qte, prix, nom] = JSON.parse(md[k]) as [string, string, number, number, string]
-    return { id, taille, qte, prix, nom: nom || id }
+    const [id, taille, quantite, prix, nom] = JSON.parse(md[k]) as [string, string, number, number, string]
+    return { id, taille, quantite, prix, nom: nom || id }
   })
   const devise = (md.devise || s.currency || 'eur') as Devise
   const livr = s.collected_information?.shipping_details || s.shipping_details || {}
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
 
   try {
     const c = await enregistrerCommande({
-      id: s.id,
+      session_stripe: s.id,
       user_id: s.client_reference_id || md.user_id || null,
       email: s.customer_details?.email || '',
       nom: livr.name || s.customer_details?.name || '',
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
     })
     if (c && c.email) {
       const { valeur } = await lireLivraison()
-      await envoyerConfirmation(c as Commande, valeur.zones.find((z) => z.id === devise)?.delai || '').catch((e) => console.error('email commande', e))
+      await envoyerConfirmation(c, valeur.zones.find((z) => z.id === devise)?.delai || '').catch((e) => console.error('email commande', e))
     }
     return NextResponse.json({ ok: true, nouvelle: !!c })
   } catch (e) {

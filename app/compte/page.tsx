@@ -2,12 +2,16 @@
 
 import type { User } from '@supabase/supabase-js'
 import { useEffect, useState } from 'react'
+import { montantDevise, prixDans, type Devise } from '@/lib/devise'
 import { supabaseNavigateur } from '@/lib/supabase/navigateur'
 import { ChampMotDePasse, messageAuth, PAYS } from './outils'
 
 type Profil = { id: string; prenom: string; nom: string; telephone: string; date_naissance: string | null; ville: string; pays: string; numero_membre: number; created_at: string }
 type Adresse = { id?: string; libelle: string; nom_complet: string; ligne1: string; ligne2: string; code_postal: string; ville: string; pays: string; telephone: string; par_defaut: boolean }
-type Commande = { id: string; numero: number; statut: string; articles: { nom: string; coloris?: string; taille?: string; quantite: number }[]; total_eur: number | null; total_mad: number | null; created_at: string }
+type Commande = { id: string; numero: number; statut: string; articles: { nom: string; coloris?: string; taille?: string; quantite: number }[]; total_eur: number | null; total_mad: number | null; created_at: string
+  total?: number | null; devise?: Devise | null; suivi?: string | null }
+// total payé, dans la monnaie de la commande (les plus anciennes n'ont que total_eur / total_mad)
+const totalCommande = (c: Commande) => c.total != null && c.devise ? montantDevise(Number(c.total), c.devise) : c.total_eur != null ? montantDevise(Number(c.total_eur), 'eur') : c.total_mad != null ? montantDevise(Number(c.total_mad), 'mad') : ''
 type ProduitSite = { id: string; name: string; color: string; face: string; eur: number | null; mad: number | null }
 
 const ACHETEE = ['payee', 'preparee', 'expediee', 'livree']
@@ -15,8 +19,8 @@ const STATUTS: Record<string, string> = { en_attente: 'En attente de paiement', 
 const ONGLETS = [['profil', 'Profil'], ['commandes', 'Commandes'], ['favoris', 'Favoris'], ['adresses', 'Adresses'], ['preferences', 'Préférences'], ['securite', 'Sécurité']] as const
 type Onglet = (typeof ONGLETS)[number][0]
 
-const prix = (eur: number | null, mad: number | null) =>
-  [eur != null ? `${eur.toLocaleString('fr-FR')} €` : '', mad != null ? `${mad.toLocaleString('fr-FR')} MAD` : ''].filter(Boolean).join(' · ')
+// une seule monnaie : celle du pays du visiteur, comme dans la boutique
+const prix = (p: { eur?: number | null; mad?: number | null; usd?: number | null }, d: Devise) => { const n = prixDans(p, d); return n == null ? '' : montantDevise(n, d) }
 const profilIncomplet = (p: Profil) => !p.prenom || !p.nom || !p.telephone || !p.ville || !p.pays
 
 export default function EspaceMembre() {
@@ -246,7 +250,8 @@ function Commandes({ commandes }: { commandes: Commande[] }) {
           <ul style={{ margin: 0, paddingLeft: 18 }}>
             {c.articles.map((a, i) => <li key={i}>{a.quantite} × {a.nom}{a.coloris ? ` — ${a.coloris}` : ''}{a.taille ? ` (taille ${a.taille})` : ''}</li>)}
           </ul>
-          <b>{prix(c.total_eur, c.total_mad)}</b>
+          <b>{totalCommande(c)}</b>
+          {c.suivi ? <p className="a-aide" style={{ margin: 0 }}>Numéro de suivi : <b>{c.suivi}</b></p> : null}
         </article>
       ))}
     </section>
@@ -255,9 +260,12 @@ function Commandes({ commandes }: { commandes: Commande[] }) {
 
 function Favoris() {
   const [liste, setListe] = useState<ProduitSite[] | null>(null)
+  const [devise, setDevise] = useState<Devise>('eur')
 
   async function charger() {
-    const [f, cat] = await Promise.all([supabaseNavigateur().from('favoris').select('produit_id').order('created_at', { ascending: false }), fetch('/api/catalogue').then((r) => r.json())])
+    const [f, cat, pays] = await Promise.all([supabaseNavigateur().from('favoris').select('produit_id').order('created_at', { ascending: false }), fetch('/api/catalogue').then((r) => r.json()),
+      fetch('/api/pays').then((r) => r.json()).catch(() => ({}))])
+    if (pays && ['eur', 'mad', 'usd'].includes(pays.devise)) setDevise(pays.devise)
     const parId = new Map<string, ProduitSite>((cat.produits ?? []).map((p: ProduitSite) => [p.id, p]))
     setListe((f.data ?? []).map((x) => parId.get(x.produit_id)).filter((p): p is ProduitSite => !!p))
   }
@@ -279,7 +287,7 @@ function Favoris() {
             <a className="c-favori" href={`/akarbi/index.html#/produit/${p.id}`}>
               {p.face && <img src={p.face} alt="" />}
               <b>{p.name}{p.color ? ` — ${p.color}` : ''}</b>
-              <span className="a-aide">{prix(p.eur, p.mad)}</span>
+              <span className="a-aide">{prix(p, devise)}</span>
             </a>
             <button type="button" className="a-btn" onClick={() => retirer(p.id)}>Retirer</button>
           </div>

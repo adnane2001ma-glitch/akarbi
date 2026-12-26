@@ -13,7 +13,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
   const maj: Record<string, string> = {}
   if (typeof b.statut === 'string' && b.statut in STATUTS) maj.statut = b.statut
   if (typeof b.suivi === 'string') maj.suivi = b.suivi.trim().slice(0, 200)
-  if (!Object.keys(maj).length || !/^cs_[\w]+$/.test(id)) return NextResponse.json({ error: 'invalide' }, { status: 400 })
+  if (!Object.keys(maj).length || !/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: 'invalide' }, { status: 400 })
   const avant = await sb(`rest/v1/commandes?id=eq.${encodeURIComponent(id)}&select=statut`).then((x) => (x.ok ? x.json() : [])).catch(() => []) as { statut?: string }[]
   const r = await sb(`rest/v1/commandes?id=eq.${encodeURIComponent(id)}`, {
     method: 'PATCH',

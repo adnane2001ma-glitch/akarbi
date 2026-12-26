@@ -28,7 +28,7 @@ export default function AdminCommandes() {
   async function maj(id: string, p: { statut?: Statut; suivi?: string }) {
     setErreur(''); setInfo('')
     try {
-      const r = await api<{ commande: Commande; email?: boolean }>(`/api/admin/commandes/${id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(p) })
+      const r = await api<{ commande: Commande; email?: boolean }>(`/api/admin/commandes/${encodeURIComponent(id)}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(p) })
       setD((x) => x && { ...x, commandes: x.commandes?.map((c) => (c.id === id ? r.commande : c)) })
       if (p.statut === 'expediee') setInfo(r.email ? `Email envoyé au client : commande n° ${r.commande.numero} en route.` : `Commande n° ${r.commande.numero} expédiée. L’email au client n’a pas pu partir (vérifiez Resend dans Vercel).`)
     } catch (e) { setErreur((e as Error).message) }
@@ -62,12 +62,12 @@ export default function AdminCommandes() {
                     <span>{c.nom || c.email}</span>
                     <span>{montant(c.total, c.devise)}</span>
                     <span className={'a-badge ' + (c.statut === 'annulee' ? 'a-badge--off' : 'a-badge--on')}>{STATUTS[c.statut]}</span>
-                    <span className="a-aide">{date(c.cree_le)}</span>
+                    <span className="a-aide">{date(c.created_at)}</span>
                   </button>
                   {ouverte === c.id && (
                     <div className="cm-corps">
                       <ul className="cm-articles">
-                        {c.articles.map((a, i) => <li key={i}>{a.qte} × {a.nom}{a.taille ? ` · Taille ${a.taille}` : ''} <span>{montant(a.prix * a.qte, c.devise)}</span></li>)}
+                        {c.articles.map((a, i) => <li key={i}>{a.quantite} × {a.nom}{a.taille ? ` · Taille ${a.taille}` : ''} <span>{montant(a.prix * a.quantite, c.devise)}</span></li>)}
                         <li>Livraison <span>{c.livraison ? montant(c.livraison, c.devise) : 'Offerte'}</span></li>
                         <li><strong>Total</strong> <strong>{montant(c.total, c.devise)}</strong></li>
                       </ul>

@@ -1748,11 +1748,15 @@ html.film-on, html.film-on body { overflow: hidden; }
   const montant = (n, devise) => (n == null ? '' : n.toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + SYMBOLE[devise]);
   // [montant, monnaie] d'une pièce : prix du dashboard ; dollars vides = euro × 1,10 arrondi à la dizaine (comme lib/devise.ts) ;
   // sinon le prix qui existe
+  // UNE seule monnaie pour le visiteur, partout (même règle que le serveur, lib/devise.ts) :
+  // le prix du dashboard, sinon calculé depuis l'euro (1 € = 11 MAD = 1,10 $), arrondi à la dizaine.
+  const TAUX = { eur: 1, mad: 11, usd: 1.1 };
+  const enEuros = (p) => (p.eur != null ? p.eur : p.mad != null ? p.mad / TAUX.mad : p.usd != null ? p.usd / TAUX.usd : null);
   function prixDe(p) {
     if (p[DEVISE] != null) return [p[DEVISE], DEVISE];
-    if (DEVISE === 'usd' && p.eur != null) return [Math.round((p.eur * 1.1) / 10) * 10, 'usd'];
-    for (const d of ['eur', 'mad', 'usd']) if (p[d] != null) return [p[d], d];
-    return [null, DEVISE];
+    const eur = enEuros(p);
+    if (eur == null) return [null, DEVISE];
+    return [DEVISE === 'eur' ? eur : Math.round((eur * TAUX[DEVISE]) / 10) * 10, DEVISE];
   }
   const prix = (p) => montant(...prixDe(p));
   // Livraison réglée dans le dashboard (/admin/livraison), reçue avec /api/accueil : une zone par monnaie
@@ -1908,7 +1912,7 @@ html.film-on, html.film-on body { overflow: hidden; }
   // Les options sont calculées à partir des pièces de l'onglet : un filtre qui n'aurait qu'un seul choix n'est pas proposé.
   const TRI = { ordre: 'maison', cat: '', coloris: [], taille: '', herit: '' };
   const ORDRE_TAILLES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', 'Taille unique'];
-  const valeur = (p) => p.eur ?? (p.mad != null ? p.mad / 10.8 : Infinity);
+  const valeur = (p) => enEuros(p) ?? Infinity;
   const garde = (p, sauf) =>
     (sauf === 'cat' || !TRI.cat || p.cat === TRI.cat) &&
     (sauf === 'coloris' || !TRI.coloris.length || TRI.coloris.includes(p.color)) &&
