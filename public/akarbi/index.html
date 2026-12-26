@@ -1825,7 +1825,9 @@ html.film-on, html.film-on body { overflow: hidden; }
   function noteCommande() {
     const note = $('[data-commander-note]');
     if (!note) return;
-    note.textContent = PAIEMENT
+    note.textContent = PAIEMENT === null
+      ? (COMPTE.connecte ? 'Paiement sécurisé. Livraison et total confirmés à l’étape suivante.' : 'Un profil est nécessaire pour commander.')
+      : PAIEMENT
       ? (COMPTE.connecte ? 'Paiement sécurisé par Stripe : carte bancaire, Apple Pay ou Google Pay. Livraison et total confirmés à l’étape suivante.' : 'Un profil est nécessaire pour commander. Paiement sécurisé par Stripe.')
       : (COMPTE.connecte ? 'Le paiement en ligne ouvre bientôt. Ton panier reste enregistré sur cet appareil.' : 'Un profil est nécessaire pour commander. Le paiement en ligne ouvre bientôt.');
   }
