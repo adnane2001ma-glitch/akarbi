@@ -1484,6 +1484,19 @@ html.film-on, html.film-on body { overflow: hidden; }
   </section>
 </div>
 
+<!-- =================== MERCI (après paiement) =================== -->
+<div class="page" data-page="merci" hidden>
+  <section class="ac-hero" data-tone="dark">
+    <div class="ac-hero__in" style="max-width:640px">
+      <p class="eyebrow" data-reveal>Commande confirmée</p>
+      <h1 class="display" data-split>Merci</h1>
+      <p class="lead" data-reveal data-merci-texte>Ton paiement est bien reçu. Tu vas recevoir un email de confirmation avec le détail de ta commande.</p>
+      <p class="note" data-reveal style="color:inherit;opacity:.75">Nous t’écrivons dès que ton colis part, avec son numéro de suivi. Une question ? Réponds simplement à l’email.</p>
+      <p data-reveal style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:28px"><a class="btn btn--solid" href="/compte">Mon compte</a><a class="btn" href="#/produits" style="color:inherit;border-color:currentColor">Retour à la collection</a></p>
+    </div>
+  </section>
+</div>
+
 <!-- =================== UNIVERS =================== -->
 <div class="page" data-page="univers" hidden>
   <section class="pg-hero pg-hero--img pg-hero--fixed" data-tone="dark" style="min-height:100vh;min-height:100svh">
@@ -1633,7 +1646,7 @@ html.film-on, html.film-on body { overflow: hidden; }
   </nav>
   <p class="footer__motto">Trust your way</p>
   <div class="footer__legal">
-    <span>Mentions légales · CGV · Livraison et retours : bientôt disponibles</span>
+    <span><a href="/akarbi-gate/mentions-legales.html" target="_blank" rel="noopener">Mentions légales</a> · <a href="/akarbi-gate/cgv.html" target="_blank" rel="noopener">CGV</a> · <a href="/akarbi-gate/livraison-retours.html" target="_blank" rel="noopener">Livraison et retours</a></span>
     <span><a href="/akarbi-gate/confidentialite.html" target="_blank" rel="noopener">Confidentialité</a> · <button type="button" data-cookies>Gérer les cookies</button></span>
     <span>© 2026 AKARBI — Maison marocaine</span>
   </div>
@@ -1744,6 +1757,7 @@ html.film-on, html.film-on body { overflow: hidden; }
   const prix = (p) => montant(...prixDe(p));
   // Livraison réglée dans le dashboard (/admin/livraison), reçue avec /api/accueil : une zone par monnaie
   let LIVRAISON = null;
+  let PAIEMENT = null; // true/false selon les clés Stripe (réglé par /api/accueil) ; null : inconnu, on essaie quand même
   // les produits du même nom sont les coloris d'une même pièce
   const coloris = (p) => Object.values(PRODUCTS).filter((x) => x.name === p.name);
 
@@ -1802,8 +1816,14 @@ html.film-on, html.film-on body { overflow: hidden; }
     if (nom) nom.textContent = COMPTE.connecte ? COMPTE.prenom : '';
     const lien = $('[data-compte]');
     if (lien) lien.setAttribute('aria-label', COMPTE.connecte ? 'Mon compte' : 'Se connecter ou créer un compte');
+    noteCommande();
+  }
+  function noteCommande() {
     const note = $('[data-commander-note]');
-    if (note && !COMPTE.connecte) note.textContent = 'Un profil est nécessaire pour commander. Le paiement en ligne ouvre bientôt.';
+    if (!note) return;
+    note.textContent = PAIEMENT
+      ? (COMPTE.connecte ? 'Paiement sécurisé par Stripe : carte bancaire, Apple Pay ou Google Pay. Livraison et total confirmés à l’étape suivante.' : 'Un profil est nécessaire pour commander. Paiement sécurisé par Stripe.')
+      : (COMPTE.connecte ? 'Le paiement en ligne ouvre bientôt. Ton panier reste enregistré sur cet appareil.' : 'Un profil est nécessaire pour commander. Le paiement en ligne ouvre bientôt.');
   }
   document.addEventListener('click', async (e) => {
     const rejoindre = e.target.closest('[data-cercle]');
@@ -1834,7 +1854,20 @@ html.film-on, html.film-on body { overflow: hidden; }
     if (e.target.closest('[data-commander]')) {
       if (!cart.items.length) { toast('Ton panier est vide.'); return; }
       if (!COMPTE.connecte) { closeCart(); demanderProfil('Crée ton profil pour commander. Ton panier reste gardé sur cet appareil.', '/akarbi/index.html#/produits'); return; }
-      toast('Le paiement en ligne ouvre très bientôt. Ton panier est gardé.');
+      if (PAIEMENT === false) { toast('Le paiement en ligne ouvre très bientôt. Ton panier est gardé.'); return; }
+      const b = e.target.closest('[data-commander]');
+      if (b.disabled) return;
+      b.disabled = true; const avant = b.textContent; b.textContent = 'Un instant…';
+      try {
+        const essai = new URLSearchParams(location.search).get('pays');
+        const r = await fetch('/api/paiement', { method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ articles: cart.items.map((i) => ({ id: i.id, taille: i.size || '', qte: i.qty })), pays: essai || undefined }) });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d.url) { location.href = d.url; return; }
+        if (d.profil) { closeCart(); demanderProfil('Crée ton profil pour commander. Ton panier reste gardé sur cet appareil.', '/akarbi/index.html#/produits'); }
+        else toast(d.error || 'Le paiement n’a pas pu s’ouvrir. Réessaie dans un instant.');
+      } catch { toast('Connexion impossible. Réessaie dans un instant.'); }
+      b.disabled = false; b.textContent = avant;
     }
   });
 
@@ -3277,7 +3310,9 @@ html.film-on, html.film-on body { overflow: hidden; }
     if (!h.startsWith('#/')) return;
     const parts = h.slice(2).split('/');
     let name = parts[0] || 'home';
-    if (!['home', 'produits', 'produit', 'achira', 'univers', 'heritage'].includes(name)) name = 'home';
+    if (!['home', 'produits', 'produit', 'achira', 'univers', 'heritage', 'merci'].includes(name)) name = 'home';
+    // retour de Stripe après un paiement réussi : le panier est vidé une seule fois
+    if (name === 'merci' && parts[1] && cart.items.length && store.get('akarbi-paye', '') !== parts[1]) { store.set('akarbi-paye', parts[1]); cart.items = []; cart.save(); }
     if (name === 'home' && ACCUEIL_VIDEO) name = 'cinema';
     const sel = name === 'heritage' && parts[1] ? selection(parts[1]) : null;
     if (name === 'heritage' && parts[1]) { if (!sel) { location.replace('#/heritage'); return; } name = 'selection'; }
@@ -3302,7 +3337,7 @@ html.film-on, html.film-on body { overflow: hidden; }
     if (actif && (nav.contains(actif) || mm.contains(actif))) { page.setAttribute('tabindex', '-1'); page.focus({ preventScroll: true }); }
     document.title = name === 'produit' ? `${[PRODUCTS[parts[1]].name, PRODUCTS[parts[1]].color].filter(Boolean).join(' ')} — AKARBI`
       : name === 'selection' ? `${sel.titre} — Héritage AKARBI`
-      : { home: 'AKARBI — Trust your way', cinema: 'AKARBI — Trust your way', produits: 'Produits — AKARBI', heritage: 'Héritage — AKARBI', achira: 'ACHIRA — AKARBI', univers: 'Univers AKARBI' }[name];
+      : { home: 'AKARBI — Trust your way', cinema: 'AKARBI — Trust your way', produits: 'Produits — AKARBI', merci: 'Merci — AKARBI', heritage: 'Héritage — AKARBI', achira: 'ACHIRA — AKARBI', univers: 'Univers AKARBI' }[name];
     ctx = gsap.context(() => {
       if (RM) { initReduced(page); return; }
       if (name === 'cinema') initHome(page); else reveals(page);
@@ -3630,6 +3665,8 @@ html.film-on, html.film-on body { overflow: hidden; }
     if (c && c.boutique) { try { applyBoutique(c.boutique); } catch (e) { console.warn('Accueil boutique : contenu ignoré', e); } }
     if (c && c.film) film.configurer(c.film);
     if (c && c.livraison && Array.isArray(c.livraison.zones)) LIVRAISON = c.livraison;
+    if (c) PAIEMENT = !!c.paiement;
+    noteCommande();
   })]).finally(() => {
     cart.charger();
     renderCards();

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Livraison et retours — AKARBI</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400&family=Hanken+Grotesk:wght@400;600&display=swap">
+<style>
+  :root{color-scheme:dark}
+  html,body{margin:0;background:#050f0c;color:#eee5d3}
+  body{font:400 16px/1.7 'Hanken Grotesk',system-ui,sans-serif;padding-inline:clamp(16px,6vw,80px);padding-block:48px 72px}
+  main{max-width:680px;margin:0 auto}
+  a{color:#eee5d3;text-underline-offset:3px}
+  h1{font:italic 400 clamp(32px,5vw,46px)/1.1 'Cormorant Garamond',Georgia,serif;margin:0 0 8px}
+  .sub{margin:0 0 40px;color:rgba(238,229,211,.66);font-size:14px}
+  h2{font:600 12px/1.3 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;margin:36px 0 10px}
+  p,li{color:rgba(238,229,211,.86)}
+  ul{padding-left:20px}
+  /* informations de la société encore à fournir */
+  .remplir{background:rgba(197,166,118,.18);color:#e8cf9f;padding:0 4px;border-radius:3px}
+  table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid rgba(238,229,211,.14);vertical-align:top}
+  th{font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(238,229,211,.66)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Livraison et retours</h1>
+  <p class="sub">Dernière mise à jour : 25 décembre 2026</p>
+
+  <h2>Où et combien</h2>
+  <p>Tu vois les prix et la livraison dans la monnaie de ton pays. Les frais et le délai de ta zone sont aussi indiqués dans le panier, avant de payer.</p>
+  <table>
+    <thead><tr><th>Zone</th><th>Livraison</th><th>Délai</th></tr></thead>
+    <tbody data-zones>
+      <tr><td>Maroc</td><td>50 MAD · offerte dès 2 000 MAD</td><td>2 à 4 jours ouvrés</td></tr>
+      <tr><td>Europe</td><td>15 € · offerte dès 500 €</td><td>4 à 7 jours ouvrés</td></tr>
+      <tr><td>Reste du monde</td><td>30 $ · offerte dès 600 $</td><td>7 à 12 jours ouvrés</td></tr>
+    </tbody>
+  </table>
+  <p>Les délais comptent à partir de l’expédition, sous <span class="remplir">[1 à 3]</span> jours ouvrés après ta commande. Dès que ton colis part, nous t’envoyons un email avec son numéro de suivi. Hors Union européenne, des droits de douane peuvent être demandés à la réception.</p>
+
+  <h2>Changer d’avis</h2>
+  <p>Tu as 14 jours après la réception pour nous renvoyer une pièce, sans te justifier :</p>
+  <ul>
+    <li>écris-nous à <a href="mailto:contact@akarbi.fr">contact@akarbi.fr</a> avec ton numéro de commande ;</li>
+    <li>renvoie la pièce dans les 14 jours, non portée, non lavée, avec ses étiquettes, à l’adresse que nous t’indiquons ;</li>
+    <li>tu es remboursé (pièce et livraison de départ) dans les 14 jours, sur le même moyen de paiement.</li>
+  </ul>
+  <p>Les frais de retour sont à ta charge. Les pièces faites sur mesure ou personnalisées ne peuvent pas être retournées.</p>
+
+  <h2>Une pièce abîmée ou un défaut</h2>
+  <p>Écris-nous avec des photos : nous réparons, remplaçons ou remboursons la pièce, et les frais de retour sont alors pour nous. Le détail est dans les <a href="/akarbi-gate/cgv.html">conditions générales de vente</a>.</p>
+<script>
+  // les zones viennent du dashboard (page Livraison), comme dans le panier
+  fetch('/api/accueil').then(function (r) { return r.json(); }).then(function (c) {
+    var z = c && c.livraison && c.livraison.zones; if (!Array.isArray(z)) return;
+    var S = { mad: ' MAD', eur: ' €', usd: ' $' };
+    var m = function (n, d) { return Number(n).toLocaleString('fr-FR') + S[d]; };
+    var e = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]; }); };
+    document.querySelector('[data-zones]').innerHTML = z.map(function (x) {
+      var prix = !x.actif ? 'Pas encore disponible' : x.prix === 0 ? 'Offerte' : m(x.prix, x.id) + (x.offerte_des != null ? ' · offerte dès ' + m(x.offerte_des, x.id) : '');
+      return '<tr><td>' + e(x.nom) + '</td><td>' + e(prix) + '</td><td>' + e(x.actif ? x.delai : '') + '</td></tr>';
+    }).join('');
+  }).catch(function () {});
+</script>
+
+  <p style="margin-top:44px"><a href="/akarbi/index.html">Retour à la boutique</a> · <a href="/akarbi-gate/cgv.html">CGV</a> · <a href="/akarbi-gate/livraison-retours.html">Livraison et retours</a> · <a href="/akarbi-gate/mentions-legales.html">Mentions légales</a> · <a href="/akarbi-gate/confidentialite.html">Confidentialité</a></p>
+</main>
+</body>
+</html>
