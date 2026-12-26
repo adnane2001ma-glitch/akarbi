@@ -1879,7 +1879,8 @@ html.film-on, html.film-on body { overflow: hidden; }
 
   async function chargerCatalogue() {
     const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 3000);
+    // 8 s : sur une connexion lente, mieux vaut attendre le vrai catalogue (et la vraie monnaie) que montrer celui de secours
+    const t = setTimeout(() => ctrl.abort(), 8000);
     // en même temps que le catalogue : la monnaie du pays (?pays=XX pour vérifier un autre pays)
     const essai = new URLSearchParams(location.search).get('pays');
     const devise = fetch('/api/pays' + (essai ? '?pays=' + encodeURIComponent(essai) : ''), { signal: ctrl.signal })
@@ -2297,8 +2298,16 @@ html.film-on, html.film-on body { overflow: hidden; }
   const cart = {
     // un panier enregistré avec un produit inconnu ne doit jamais bloquer le site
     items: [],
-    charger() { const x = store.get('akarbi-panier', []); this.items = Array.isArray(x) ? x.filter((i) => i && PRODUCTS[i.id] && Number.isFinite(i.qty) && i.qty > 0) : []; },
-    save() { store.set('akarbi-panier', this.items); renderCart(); },
+    // pièces du panier absentes du catalogue chargé (catalogue lent ou en panne) : cachées, mais gardées
+    // dans l'appareil pour la prochaine visite, jamais effacées sans que le client le décide
+    attente: [],
+    charger() {
+      const x = store.get('akarbi-panier', []);
+      const l = Array.isArray(x) ? x.filter((i) => i && typeof i.id === 'string' && Number.isFinite(i.qty) && i.qty > 0) : [];
+      this.items = l.filter((i) => PRODUCTS[i.id]); this.attente = l.filter((i) => !PRODUCTS[i.id]);
+    },
+    save() { store.set('akarbi-panier', this.items.concat(this.attente)); renderCart(); },
+    vider() { this.items = []; this.attente = []; this.save(); },
     add(id, size) {
       const f = this.items.find((i) => i.id === id && i.size === size);
       if (f) f.qty += 1; else this.items.push({ id, size, qty: 1 });
@@ -3318,7 +3327,7 @@ html.film-on, html.film-on body { overflow: hidden; }
     let name = parts[0] || 'home';
     if (!['home', 'produits', 'produit', 'achira', 'univers', 'heritage', 'merci'].includes(name)) name = 'home';
     // retour de Stripe après un paiement réussi : le panier est vidé une seule fois
-    if (name === 'merci' && parts[1] && cart.items.length && store.get('akarbi-paye', '') !== parts[1]) { store.set('akarbi-paye', parts[1]); cart.items = []; cart.save(); }
+    if (name === 'merci' && parts[1] && (cart.items.length || cart.attente.length) && store.get('akarbi-paye', '') !== parts[1]) { store.set('akarbi-paye', parts[1]); cart.vider(); }
     if (name === 'home' && ACCUEIL_VIDEO) name = 'cinema';
     const sel = name === 'heritage' && parts[1] ? selection(parts[1]) : null;
     if (name === 'heritage' && parts[1]) { if (!sel) { location.replace('#/heritage'); return; } name = 'selection'; }
